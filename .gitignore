@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# EDMC plugin runtime/data (local state)
+route.csv
+offset
+exact_route.json
+fleet_carrier_cargo.csv
+fleet_carrier_modules.csv
+fleet_carrier_ships.csv
+fleet_carriers.csv
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs
+*.log
