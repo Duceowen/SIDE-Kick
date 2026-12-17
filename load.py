@@ -6,15 +6,16 @@ import queue
 import sys
 import threading
 import tkinter as tk
+import tkinter.ttk as ttk
 
 # Plugin folder name; must match what plug.py uses for logger setup (PLUGINS.md)
 _plugin_dir = os.path.dirname(os.path.abspath(__file__))
 plugin_name = os.path.basename(_plugin_dir)
 
-# Ensure this plugin's directory is first on path so "GalaxyGPS" resolves to the
-# inner package (GalaxyGPS/GalaxyGPS/ and GalaxyGPS/ui/), not the plugin folder
-# when the folder is named "GalaxyGPS" (EDMC adds plugins dir first, so otherwise
-# GalaxyGPS.ui would be looked up as plugin_folder/ui/ and fail with ModuleNotFoundError).
+# Ensure this plugin's directory is first on path so "Side-Kick" resolves to the
+# inner package (Side-Kick/Side-Kick/ and Side-Kick/ui/), not the plugin folder
+# when the folder is named "Side-Kick" (EDMC adds plugins dir first, so otherwise
+# Side-Kick.ui would be looked up as plugin_folder/ui/ and fail with ModuleNotFoundError).
 if _plugin_dir not in sys.path:
     sys.path.insert(0, _plugin_dir)
 
@@ -25,7 +26,7 @@ plugin_tl = functools.partial(l10n.translations.tl, context=__file__)
 
 # PLUGINS.md: "from my_module import foo will only import one module with that name across all
 # plugins." So submodules must not do "from load import plugin_tl" (can resolve to another
-# plugin's load). Bootstrap GalaxyGPS with _plugin_tl set before any submodule runs.
+# plugin's load). Bootstrap Side-Kick with _plugin_tl set before any submodule runs.
 _spec = importlib.util.find_spec('sidekick')
 if _spec and _spec.loader:
     _galaxy_gps_module = importlib.util.module_from_spec(_spec)
@@ -39,6 +40,7 @@ from sidekick.ui.message_dialog import showinfo, showwarning, showerror, askyesn
 from companion import SERVER_LIVE, SERVER_LEGACY, SERVER_BETA  # type: ignore
 from config import appname, config  # type: ignore
 from theme import theme  # type: ignore
+import myNotebook as nb  # type: ignore
 
 logger = logging.getLogger(f'{appname}.{plugin_name}')
 
@@ -67,14 +69,16 @@ if not logger.hasHandlers():
     _ch.setFormatter(_fmt)
     logger.addHandler(_ch)
 
-# SIDE Kick package already loaded above with _plugin_tl set
+# Side-Kick package already loaded above with _plugin_tl set
 from sidekick import SideKick
+from sidekick.sidekick import make_settings_vars, save_settings_vars
 
 galaxy_gps = None
 _update_check_queue = queue.Queue()
+_prefs_vars = None  # Settings tab variables; None when the tab is not open
 
 # Export plugin_tl for use in other modules
-__all__ = ['plugin_tl', 'plugin_name', 'plugin_start3', 'plugin_stop', 'plugin_app', 'prefs_changed', 
+__all__ = ['plugin_tl', 'plugin_name', 'plugin_start3', 'plugin_stop', 'plugin_app', 'plugin_prefs', 'prefs_changed', 
            'journal_entry', 'dashboard_entry', 'cmdr_data', 'capi_fleetcarrier']
 
 
@@ -117,7 +121,7 @@ def plugin_start(plugin_dir):
     except Exception as e:
         logger.warning(f"Failed to register API instance: {e}")
     
-    return 'SIDE Kick'
+    return 'Side-Kick'
 
 
 def plugin_stop():
@@ -126,11 +130,11 @@ def plugin_stop():
         return
     galaxy_gps.save_route()
     if galaxy_gps.update_available:
-        logger.info("Installing GalaxyGPS update, please wait...")
+        logger.info("Installing Side-Kick update, please wait...")
         def _run_install():
             try:
                 galaxy_gps.install_update()
-                logger.info("GalaxyGPS update installed successfully")
+                logger.info("Side-Kick update installed successfully")
             except Exception as e:
                 logger.error(f"Failed to install update: {e}")
         t = threading.Thread(target=_run_install)
@@ -181,7 +185,7 @@ def ask_for_update():
     global galaxy_gps
     if galaxy_gps.update_available:
         # LANG: Update notification dialog
-        update_txt = plugin_tl("New GalaxyGPS update available!") + "\n"
+        update_txt = plugin_tl("New Side-Kick update available!") + "\n"
         # LANG: Update installation instructions
         update_txt += plugin_tl("If you choose to install it, you will have to restart EDMC for it to take effect.") + "\n\n"
         update_txt += galaxy_gps.spansh_updater.changelogs
@@ -189,7 +193,7 @@ def ask_for_update():
         update_txt += "\n\n" + plugin_tl("Install?")
         # Get parent window from galaxy_gps
         parent_window = galaxy_gps.parent if hasattr(galaxy_gps, 'parent') and galaxy_gps.parent else None
-        install_update = askyesno(parent_window, "SIDE Kick", update_txt) if parent_window else False
+        install_update = askyesno(parent_window, "Side-Kick", update_txt) if parent_window else False
 
         if install_update:
             # Show status window and run download + install in background; close EDMC when done
@@ -199,7 +203,7 @@ def ask_for_update():
                 return
             install_queue = queue.Queue()
             wait_win = tk.Toplevel(root)
-            wait_win.title("SIDE Kick")
+            wait_win.title("Side-Kick")
             wait_win.transient(root)
             wait_win.resizable(False, False)
             # Apply EDMC theme to match other plugin dialogs
@@ -225,7 +229,7 @@ def ask_for_update():
                     galaxy_gps.spansh_updater.install()
                     install_queue.put(True)
                 except Exception as e:
-                    logger.exception("GalaxyGPS update install failed")
+                    logger.exception("Side-Kick update install failed")
                     install_queue.put(False)
 
             threading.Thread(target=_run_install, daemon=True).start()
@@ -240,7 +244,7 @@ def ask_for_update():
                     galaxy_gps.update_available = False
                     if done:
                         # LANG: Shown after update install, before EDMC is closed
-                        showinfo(parent_window, "SIDE Kick", plugin_tl("Update installed. EDMC will now close."))
+                        showinfo(parent_window, "Side-Kick", plugin_tl("Update installed. EDMC will now close."))
                         # Trigger EDMC's normal shutdown (onexit) instead of root.quit(), so plugin_stop
                         # and full cleanup run and the app doesn't hang (see EDMarketConnector.py <<Quit>> binding).
                         try:
@@ -249,7 +253,7 @@ def ask_for_update():
                             root.quit()
                     else:
                         # LANG: Shown when update download/install failed
-                        showerror(parent_window, plugin_tl("GalaxyGPS Update"), plugin_tl("Update failed. Check the EDMC log for details."))
+                        showerror(parent_window, plugin_tl("Side-Kick Update"), plugin_tl("Update failed. Check the EDMC log for details."))
                 except queue.Empty:
                     root.after(300, _poll_install)
 
@@ -282,9 +286,64 @@ def plugin_app(parent):
         parent_window = galaxy_gps.parent if hasattr(galaxy_gps, 'parent') and galaxy_gps.parent else None
         # LANG: Error dialog title
         # LANG: Error message when plugin fails to initialize
-        showerror(parent_window, plugin_tl("SIDE Kick Error"), 
+        showerror(parent_window, plugin_tl("Side-Kick Error"), 
                   plugin_tl("Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details.").format(ERROR=str(e), CR="\n"))
         return None
+
+
+def plugin_prefs(parent, cmdr, is_beta):
+    """Settings tab shown under EDMC Settings > Plugins."""
+    global _prefs_vars
+    PADX, PADY = 5, 2
+
+    _prefs_vars = make_settings_vars()
+    route_labels = _prefs_vars['route_labels']
+    route_label = _prefs_vars['route'].get()
+
+    frame = nb.Frame(parent)
+    frame.columnconfigure(1, weight=1)
+
+    nb.Label(frame, text=f"Side-Kick {__version__}").grid(row=0, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+
+    # LANG: Settings tab section heading for route plotting
+    nb.Label(frame, text=plugin_tl("Plotting")).grid(row=1, columnspan=2, padx=2*PADX, pady=(PADX, 0), sticky=tk.W)
+    # LANG: Settings label for the routing type used when you press Plot
+    nb.Label(frame, text=plugin_tl("Routing type")).grid(row=2, padx=2*PADX, sticky=tk.W)
+    nb.OptionMenu(frame, _prefs_vars['route'], route_label, *route_labels.values()).grid(row=2, column=1, padx=PADX, pady=PADY, sticky=tk.W)
+    # LANG: Settings label for the Spansh route efficiency (percent)
+    nb.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=3, padx=2*PADX, sticky=tk.W)
+    nb.EntryMenu(frame, textvariable=_prefs_vars['efficiency'], width=8).grid(row=3, column=1, padx=PADX, pady=PADY, sticky=tk.W)
+    # LANG: Settings label for the jump range used by the Neutron Plotter
+    nb.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=4, padx=2*PADX, sticky=tk.W)
+    nb.EntryMenu(frame, textvariable=_prefs_vars['range'], width=12).grid(row=4, column=1, padx=PADX, pady=PADY, sticky=tk.W)
+    # LANG: Explains the jump range setting
+    nb.Label(frame, text=plugin_tl("Used when the Range box in Options is empty. Leave blank to use the jump range from your ship loadout."),
+             wraplength=420, justify=tk.LEFT).grid(row=5, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+    # LANG: Settings checkbox for the Overcharge supercharge multiplier
+    nb.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=_prefs_vars['overcharge']).grid(row=6, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+
+    ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=7, columnspan=2, padx=PADX, pady=PADY, sticky=tk.EW)
+    # LANG: Settings section heading for Exact Plotter options
+    nb.Label(frame, text=plugin_tl("Exact Plotter")).grid(row=8, columnspan=2, padx=2*PADX, sticky=tk.W)
+    # LANG: Settings checkbox, Exact Plotter option
+    nb.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=_prefs_vars['already_supercharged']).grid(row=9, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+    # LANG: Settings checkbox, Exact Plotter option
+    nb.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=_prefs_vars['refuel_every_scoopable']).grid(row=10, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+
+    return frame
+
+
+def _save_plugin_prefs(values):
+    """Save the settings tab values and apply them to the plotter."""
+    problems = save_settings_vars(values)
+    if galaxy_gps:
+        galaxy_gps.apply_plot_settings()
+    if problems:
+        logger.warning("Side-Kick settings not fully saved: " + " ".join(problems))
+        parent_window = galaxy_gps.parent if galaxy_gps and galaxy_gps.parent else None
+        if parent_window:
+            # LANG: Title of the warning shown when some settings could not be saved
+            showwarning(parent_window, "Side-Kick", "\n".join(problems) + "\n\n" + plugin_tl("The previous values were kept."))
 
 
 def prefs_changed(cmdr, is_beta):
@@ -292,7 +351,13 @@ def prefs_changed(cmdr, is_beta):
     Called when EDMC settings/preferences are changed.
     Updates combobox theme and refreshes localized strings when language changes.
     """
-    global galaxy_gps
+    global galaxy_gps, _prefs_vars
+    if _prefs_vars is not None:
+        try:
+            _save_plugin_prefs(_prefs_vars)
+        except Exception as e:
+            logger.warning(f"Could not save Side-Kick settings: {e}")
+        _prefs_vars = None
     if galaxy_gps:
         # Update theme
         if hasattr(galaxy_gps, '_update_combobox_theme'):

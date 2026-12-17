@@ -1,288 +1,106 @@
-# GalaxyGPS - Your Ultimate Space Navigation Companion! 🚀
+# Side-Kick
 
-Welcome to **GalaxyGPS**, the most comprehensive route planning and fleet carrier management plugin for Elite Dangerous! Think of it as your trusty GPS, but for navigating the vast reaches of the galaxy. Whether you're exploring uncharted territories, managing your fleet carrier operations, or planning the perfect Road to Riches expedition, GalaxyGPS has got you covered!
+Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC). Import a route from Spansh, or plot one from inside EDMC, then follow it jump by jump. The next waypoint is copied to your clipboard as you go, so you can paste it straight into the Galaxy Map.
 
-## What Makes GalaxyGPS Special? ✨
+## Current Version: 2.0.0
 
-GalaxyGPS started as an evolution from SpanshRouter, but has grown into something entirely new and powerful. Built from the ground up with modern Python and EDMC compatibility, it's packed with features that make space navigation a breeze:
-
-- **🌍 Multi-Language Support**: Fully localized in 20+ languages! Whether you speak English, German, Japanese, Chinese, or any of our other supported languages, GalaxyGPS speaks your language.
-- **🚢 Fleet Carrier Management**: Complete remote control and tracking of your fleet carriers with real-time data from Frontier's CAPI, including detailed views of cargo, stored ships, and outfitting modules
-- **🗺️ Smart Route Planning**: Import routes from Spansh, create custom routes, or plot directly from EDMC
-- **📍 Intelligent Waypoint Tracking**: Automatic clipboard copying, route resumption, and progress saving
-- **💎 Road to Riches Integration**: Track scan values and terraformable bodies for maximum profit
-- **⛽ Tritium Management**: Never run out of fuel with smart warnings and Inara integration
-- **🔍 Deep Integration**: Seamless connections with EDSM, Inara, and Spansh for all your navigation needs
-
-## Current Version: 1.5.3
-
-This release fixes an import conflict when GalaxyGPS is used alongside other plugins (e.g. EDMC-Canonn): the plugin no longer relies on the global `load` module from inside the package, so it works correctly regardless of plugin folder name and other installed plugins. See the [Changelog](CHANGELOG.md) for full details!
+Side-Kick replaces the GalaxyGPS name. The 2.0.0 release adds plotting settings in EDMC's settings and in a new Options window, and fixes several route plotting failures. See the [Changelog](CHANGELOG.md) for full details.
 
 ---
 
-## Key Features 🎯
+## Features
 
-### 🗺️ Smart Route Planning & Navigation
+- **Import routes from Spansh**: import the CSV from the [Spansh Plotter](https://spansh.co.uk/plotter). Side-Kick detects the route type (Galaxy, Neutron, Road to Riches and others) and loads it.
+- **Plot routes inside EDMC**: plot a Standard (Spansh), Neutron or Exact route using your ship's loadout.
+- **Waypoint tracking**: the plugin finds your current system and sets the next waypoint, with previous and next buttons to step through the route.
+- **Clipboard copy**: the next waypoint is copied to the clipboard when you reach each system. Click the waypoint button to copy it again.
+- **Route window**: view the whole route in a table. System names link to Inara.cz and EDSM.net, and the current waypoint is highlighted.
 
-#### Import Routes from Spansh or Create Your Own
-
-- Import any route from [Spansh Plotter](https://www.spansh.co.uk/plotter) - the plugin automatically detects route types (Galaxy Routes, Fleet Carrier Routes, Road to Riches, Neutron Routes)
-- Create your own custom CSV files with just system names
-- Plot routes directly from EDMC with the "Plot Route" button
-- Automatic waypoint detection - the plugin knows where you are and sets the next destination
-
-#### Automatic Clipboard Integration
-
-- Next waypoint automatically copies to your clipboard when you reach each destination
-- Just paste into the Galaxy Map and jump!
-- Click the waypoint button anytime to copy it again
-
-#### View Your Entire Route
-
-- Click "View Route" to see your complete journey in an easy-to-read table
-- System names link directly to Inara.cz and EDSM.net
-- Current waypoint highlighted in yellow
-- Automatically updates as you progress
-
-#### Never Lose Your Progress
-
-- Routes automatically save when you close EDMC
-- Resume exactly where you left off when you restart
-- If you reload a route, the plugin automatically finds your current position and continues from there
-
-### 🚢 Complete Fleet Carrier Management
-
-#### Track All Your Carriers
-
-- Select any of your fleet carriers from a dropdown menu
-- View carrier name, callsign, current system, and fuel level at a glance
-- See all carriers in one detailed window with comprehensive information
-
-#### Detailed Carrier Information
-
-- **Location**: Current system with links to Inara and EDSM
-- **Fuel Status**: Tritium in tank and cargo, with clickable search for nearby sources
-- **Balance**: Credit balance with proper formatting
-- **Icy Rings & Pristine**: Automatic detection of mining opportunities in the current system
-- **Cargo Details**: View complete cargo manifest with item names, quantities, and values
-- **Stored Ships**: See all ships on your carrier with names and timestamps
-- **Stored Modules**: Browse all outfitting modules available on your carrier, organized by category with prices and engineering status
-
-#### Smart Route Warnings
-
-- Get warned when your carrier needs Tritium restocking
-- One-click search for nearby Tritium sources on Inara
-- Automatic detection based on your route planning
-
-### 💎 Road to Riches & Exploration
-
-#### Track Profitable Bodies
-
-- View terraformable worlds and their scan values
-- See body names, subtypes, and estimated values
-- Perfect for maximizing exploration profits
-
-### 🌍 Multi-Language Support
-
-GalaxyGPS speaks your language! The plugin automatically detects your EDMC language setting and displays everything in your preferred language. Supported languages include:
-
-- **European**: Czech, Dutch, English, Finnish, French, German, Hungarian, Italian, Latvian, Polish, Russian, Slovenian, Spanish, Swedish, Ukrainian
-- **Asian**: Chinese (Simplified), Japanese, Korean
-- **Portuguese**: Portuguese (Brazil), Portuguese (Portugal)
-- **Serbian**: Serbian (Latin), Serbian (Latin, Bosnia and Herzegovina)
-
-All buttons, labels, messages, and windows are fully translated and update automatically when you change your language setting!
-
----
-
-## Quick Start Guide 🚀
-
-### Getting Started is Easy
-
-1. **Install the Plugin** (see [Installation](#installation) below for detailed steps)
-2. **Enable CAPI** in EDMC Settings (required for fleet carrier features)
-3. **Optional**: Set up EDSM API for Icy Rings/Pristine detection
-4. **Start Using**: Import a route or plot one directly!
-
-### Basic Usage
-
-**To Import a Route:**
-
-1. Generate a route on [Spansh Plotter](https://www.spansh.co.uk/plotter)
-2. Download the CSV file
-3. Click "Import File" in GalaxyGPS
-4. Select your CSV file
-5. Start jumping! The next waypoint automatically copies to your clipboard.
-
-**To Plot a Route:**
-
-1. Click "Plot Route" in GalaxyGPS
-2. Enter your starting system, destination, and jump range
-3. Adjust efficiency slider if desired
-4. Click "Calculate"
-5. Your route is ready!
-
-**To View Your Route:**
-
-- Click "View Route" to see the complete journey
-- Click any system name to open it on Inara or EDSM
-- The current waypoint is highlighted in yellow
-
-**To Manage Your Fleet Carrier:**
-
-- Select your carrier from the dropdown at the top
-- Click "View All" to see all your carriers
-- Click "Cargo", "Ships", or "Modules" buttons to see detailed information
-- Click "Inara" to open your carrier's page on Inara.cz
+- **Fuel warning**: a "Scoop Fuel Now" warning appears when your fuel is low and a fuel stop is due.
+- **Progress saving**: routes and your position are saved when you close EDMC and reload when you start again.
+- **Settings**: plotting defaults are set in EDMC's settings and in the Options window.
+- **Multi-language**: the interface follows your EDMC language setting.
+- **Automatic update check**: checks GitHub for a new release when EDMC starts.
+- **Public API**: other EDMC plugins can read route information through `sidekick.api`.
 
 ---
 
 ## Installation
 
-### Simple Installation Steps
-
-1. **Open EDMC Plugins Folder**:
-   - Launch EDMarketConnector
-   - Go to **Settings** > **Plugins** tab
-   - Click the **"Open"** button
-
-2. **Download the Latest Release**:
-   - Visit the [Latest Release Page](https://github.com/Fenris159/EDMC_GalaxyGPS/releases/latest)
-   - Download the **Source code (zip)** file
-   - **Important**: Always use releases from this repository (`Fenris159/EDMC_GalaxyGPS`)
-
-3. **Extract and Install**:
-   - Extract the downloaded ZIP file
-   - Create a folder named **`EDMC_GalaxyGPS`** in your plugins directory
-   - Copy all extracted files into this folder
-   - Ensure the structure looks like: `plugins/EDMC_GalaxyGPS/GalaxyGPS/`, `plugins/EDMC_GalaxyGPS/load.py`, etc.
-
-4. **Restart EDMC**:
-   - Close and restart EDMarketConnector
-   - The plugin should appear in the plugins section
-
-### Linux Users - Clipboard Setup
-
-**Standard Linux (X11):**
-
-- Install **xclip**: `sudo apt-get install xclip` (Debian/Ubuntu) or equivalent for your distribution
-
-**Wayland Users:**
-
-- Install **wl-clipboard**: `sudo apt-get install wl-clipboard`
-- Set environment variable: `export EDMC_GALAXYGPS_XCLIP="/usr/bin/wl-copy"`
-- See [Wayland Support](#wayland-support) section below for detailed setup instructions
+1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_200.zip` (or the zip for the version you want).
+2. **Create the plugin folder**: open EDMC, go to **Settings > Plugins** and click **Open**. In that folder, create a folder named `Side-Kick`.
+3. **Copy the files**: extract the zip and copy its contents into the `Side-Kick` folder. The folder should contain `load.py`, `sidekick/`, `L10n/`, `version.json` and so on, directly inside `Side-Kick`.
+4. **Restart EDMC**. Side-Kick appears in the plugin list and in the main window.
 
 ---
 
-## Requirements 📋
+## Using Side-Kick
 
-To use all features of GalaxyGPS, you'll need to configure the following in EDMC:
+### Importing a route
 
-### CAPI (Companion API) - Required for Fleet Carrier Features
+1. Plan a route on the [Spansh Plotter](https://spansh.co.uk/plotter) and download the CSV.
+2. Click **Import** in Side-Kick and select the CSV.
+3. Start jumping. The next waypoint is copied to your clipboard when you arrive.
 
-1. Open EDMC Settings
-2. Navigate to the "Frontier Auth" or "CAPI" tab
-3. Follow the instructions to authenticate with Frontier's servers
-4. Ensure fleet carrier data fetching is enabled
+### Plotting a route
 
-**Why it's needed**: GalaxyGPS uses CAPI to automatically track your fleet carrier(s) location, fuel, balance, cargo, stored ships, and modules. Without CAPI, fleet carrier features won't work.
+1. Click **Plot**. The plotting panel opens.
+2. Enter a destination. Your current system is the start.
+3. Pick a plotter with the **Exact Plotter** or **Neutron Plotter** buttons. Leave both off for a Standard Spansh route.
+4. Set the jump range and efficiency under **Options** if you need to (see below).
+5. Click **Calculate**. Your route is ready when the panel closes.
 
-### EDSM API - Required for Icy Rings/Pristine Detection
+### Options
 
-1. Open EDMC Settings
-2. Navigate to the "EDSM" tab
-3. Enter your EDSM API key (get one from [EDSM.net](https://www.edsm.net/en/settings/api))
-4. Ensure the connection is active
+Side-Kick has two places for plotting settings. They hold the same values.
 
-**Why it's needed**: The plugin queries EDSM to determine if a carrier's current system has icy rings and if they're pristine quality. This information helps you find the best mining locations.
+- **Options button next to Clear**: opens the Side-Kick Options window. Click **Save** to apply, or **Cancel** to discard changes.
+- **EDMC settings**: go to **Settings > Plugins > Side-Kick**.
 
-### INARA API - Optional but Recommended
+Settings:
 
-1. Open EDMC Settings
-2. Navigate to the "Inara" tab
-3. Enter your INARA API key (get one from [INARA.cz](https://inara.cz/settings/api/))
+| Setting | What it does |
+| --- | --- |
+| Routing type | Standard (Spansh), Neutron Plotter or Exact Plotter. The plotter that is active when Side-Kick starts. |
+| Efficiency (%) | Spansh route efficiency, 1 to 100. Used by Standard and Neutron routes. |
+| Jump range (LY) | Fills the Range box in Options. Leave blank to use the jump range from your ship loadout. |
+| Overcharge supercharge (x6) | Uses the overcharge supercharge multiplier (x6) instead of normal supercharge (x4) when calculating Standard and Neutron routes. |
+| Already supercharged | Exact Plotter: the "Already Supercharged" option on Spansh. |
+| Refuel every scoopable star | Exact Plotter: the "Refuel Every Scoopable" option on Spansh. |
 
-**Why it's recommended**: While most INARA features work via web links, having the API enabled provides better overall EDMC integration.
+Invalid numbers are not saved. You are told which value was rejected and the previous value is kept.
 
----
+### Viewing the route
 
-## How GalaxyGPS Works 🎮
-
-### Route Planning Methods
-
-**Import from Spansh:**
-
-- Generate any route type on Spansh Plotter (Galaxy, Fleet Carrier, Road to Riches, Neutron, etc.)
-- Download as CSV
-- Import into GalaxyGPS - it automatically detects the route type and processes it correctly
-
-**Create Custom Routes:**
-
-- Create a simple CSV with "System Name" column (and optionally "Jumps")
-- Import it just like a Spansh route
-- The plugin handles the rest!
-
-**Plot Directly:**
-
-- Use the "Plot Route" button in GalaxyGPS
-- Enter start system, destination, and jump range
-- Adjust efficiency slider for route preferences
-- Click "Calculate" to generate the route via Spansh API
-
-### Route Management Features
-
-- **Automatic Waypoint Detection**: The plugin finds your current position and sets the next waypoint
-- **Progress Saving**: Your route progress saves automatically
-- **Route Resumption**: If you reload a route, it automatically continues from where you are
-- **View Route Window**: See your entire route with all details, links to Inara/EDSM, and visual indicators
-- **Auto-Refresh**: The route window updates automatically as you progress
-
-### Fleet Carrier Features
-
-- **Automatic Tracking**: Carriers are tracked automatically via CAPI
-- **Detailed Views**: Access cargo manifests, stored ships, and outfitting modules
-- **Smart Warnings**: Get notified when Tritium restocking is needed
-- **Quick Links**: One-click access to Inara and EDSM for systems and carriers
-- **Data Persistence**: All carrier data is saved to CSV files for backup and analysis
+- Click **Route** to open the route table.
+- The current waypoint is highlighted, and the table updates as you jump.
+- Click a system name to open it on Inara.cz or EDSM.net.
 
 ---
 
-## Technical Details 🔧
+## Requirements
 
-### Wayland Support
+- **EDMC** with the plugin system enabled.
+- **Internet access** for Spansh route calculation and the update check.
+- **Ship loadout**: Exact and Neutron routes use your ship's jump range and fuel data. Side-Kick takes it from the latest Loadout event in your journal, so log in or switch ships once if no route is found.
 
-If you're using a Wayland desktop environment, you need to configure the plugin to use **wl-copy** instead of xclip.
+---
 
-#### Standard Wayland Installation (Non-Flatpak)
+## Linux Clipboard Setup
 
-1. **Install wl-clipboard**: `sudo apt-get install wl-clipboard` (or equivalent)
-2. **Set Environment Variable**:
+On Linux, Side-Kick copies the waypoint with `xclip`. If you run Wayland, use `wl-copy` instead.
 
-   ```bash
-   export EDMC_GALAXYGPS_XCLIP="/usr/bin/wl-copy"
-   ```
+**X11:** install `xclip`, for example `sudo apt-get install xclip`.
 
-   Or add to your shell profile (`.bashrc`, `.zshrc`, etc.):
+**Wayland:** install `wl-clipboard`, then set the environment variable `EDMC_GALAXYGPS_XCLIP` to the path of `wl-copy`:
 
-   ```bash
-   echo 'export EDMC_GALAXYGPS_XCLIP="/usr/bin/wl-copy"' >> ~/.bashrc
-   ```
+```bash
+export EDMC_GALAXYGPS_XCLIP="/usr/bin/wl-copy"
+```
 
-#### Flatpak Users
+Add that line to your shell profile (`.bashrc`, `.zshrc`) to keep it.
 
-**Option A - Using Flatseal (Recommended):**
-
-1. Install Flatseal: `flatpak install flathub com.github.tchx84.Flatseal`
-2. Open Flatseal and select EDMarketConnector
-3. Enable **Wayland windowing system** in Socket section
-4. Enable **All system libraries, executables and static data** in Filesystem section
-5. Add environment variable in Environment section:
-   - **Name**: `EDMC_GALAXYGPS_XCLIP`
-   - **Value**: `/run/host/usr/bin/wl-copy`
-6. Restart EDMC
-
-**Option B - Using Command Line:**
+**Flatpak:** give EDMarketConnector access to the host's `wl-copy` and set the variable, for example:
 
 ```bash
 flatpak override --user io.edcd.EDMarketConnector \
@@ -291,67 +109,44 @@ flatpak override --user io.edcd.EDMarketConnector \
   --env=EDMC_GALAXYGPS_XCLIP=/run/host/usr/bin/wl-copy
 ```
 
-Then restart EDMarketConnector.
-
-### Fleet Carrier CAPI Integration
-
-The plugin automatically tracks your fleet carrier(s) using Frontier's CAPI. When EDMarketConnector fetches fleet carrier data, the plugin:
-
-- **Automatically stores** all carrier information (location, fuel, balance, cargo, ships, modules, state, theme, etc.)
-- **Saves data to CSV files** for easy access and backup:
-  - `fleet_carriers.csv` - Main carrier information
-  - `fleet_carrier_cargo.csv` - Detailed cargo manifest
-  - `fleet_carrier_ships.csv` - Stored ships information
-  - `fleet_carrier_modules.csv` - Stored modules information
-- **Updates automatically** when you dock at your carrier or when journal events occur
-
-All CSV files use UTF-8 encoding with BOM and persist between EDMC restarts. See `Documentation/CACHE_MODULES_README.md` for detailed column structure information.
-
-### Plugin Priority
-
-The plugin appears as **GalaxyGPS** in the EDMC plugin list (alphabetically with your other plugins). If you prefer navigation to load above other plugins, you can manually force it to sort first:
-
-1. Open your EDMC plugins folder and go into the **`EDMC_GalaxyGPS`** folder.
-2. Open **`load.py`** in a text editor.
-3. Find the line `return 'GalaxyGPS'` (inside the `plugin_start` function, near the end).
-4. Change it to `return '!GalaxyGPS'` (add an exclamation mark before the name).
-5. Save the file and restart EDMC.
-
-EDMC sorts plugins alphabetically by the name returned from the plugin. The leading `!` sorts before letters, so GalaxyGPS will appear at the top of the list. This is an optional local change; plugin updates may overwrite it, so you would need to reapply the change after updating if you want to keep it at the top.
-
-### Public API
-
-GalaxyGPS provides a stable public API for other EDMC plugins to access route and carrier data. See `Documentation/API_DOCUMENTATION.md` for complete API reference and `examples/galaxygps_api_example/` for usage examples.
+Then restart EDMarketConnector. The variable keeps its original name so existing setups keep working.
 
 ---
 
-## Updates 🔄
+## Public API
 
-GalaxyGPS features an **automatic update system** that checks for new versions when EDMC starts.
+Other EDMC plugins can read route information from Side-Kick through `sidekick.api`:
 
-### How Auto-Updates Work
+```python
+import sidekick.api as sidekick_api
 
-1. **Automatic Check**: When EDMC starts, the plugin checks GitHub for new versions
-2. **Update Notification**: If available, a dialog shows the new version and changelog
-3. **Installation**: If you choose to install, the update downloads when you close EDMC
-4. **Manual Updates**: You can also download releases manually from the [GitHub repository](https://github.com/Fenris159/EDMC_GalaxyGPS/releases)
+if sidekick_api.is_available():
+    route_info = sidekick_api.get_route_info()
+    print(sidekick_api.get_api_info())
+```
 
-**Note**: Auto-updates require an active internet connection and only download if you confirm the installation prompt.
+Functions are documented in `sidekick/api.py`.
+
+---
+
+## Updates
+
+Side-Kick checks [GitHub releases](https://github.com/Duceowen/SIDE-Kick/releases) when EDMC starts. If a newer version exists, a dialog shows the changelog and asks whether to install it. If you accept, the update downloads and installs when you close EDMC. Auto-updates need an internet connection.
+
+You can also download any release and install it manually using the steps above.
 
 ---
 
 ## Known Issues
 
-Currently, there are no known issues! If you encounter any problems, please report them on the [GitHub Issues page](https://github.com/Fenris159/EDMC_GalaxyGPS/issues).
+Fleet carrier tracking has been removed from the plugin's interface in this version. Routes from older fleet carrier CSVs can still be imported.
+
+Report problems on the [GitHub Issues page](https://github.com/Duceowen/SIDE-Kick/issues).
 
 ---
 
-## Support the Project 💝
+## Support
 
-If you enjoy using GalaxyGPS and would like to see more updates and features, please consider supporting its development! You can kindly offer support by clicking the **Sponsor** button or sponsor links on the [GitHub repository](https://github.com/Fenris159/EDMC_GalaxyGPS) — it helps make continued development possible. Thank you!
+Bug reports and feature requests are welcome on the [GitHub Issues page](https://github.com/Duceowen/SIDE-Kick/issues).
 
----
-
-**Happy exploring, Commander!** 🎮✨
-
-*GalaxyGPS - Because even in space, you need directions.*
+*Side-Kick: because even in space, you need directions.*

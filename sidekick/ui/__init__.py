@@ -1,5 +1,5 @@
 """
-UI components for GalaxyGPS plugin.
+UI components for Side-Kick plugin.
 """
 
 from .window_manager import create_themed_window, restore_window_position

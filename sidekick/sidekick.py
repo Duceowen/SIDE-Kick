@@ -34,10 +34,115 @@ from .updater import SpanshUpdater
 from .ui_helpers import ThemeSafeCanvas, ThemedCombobox
 from .windows import show_route_window, refresh_route_window_if_open
 from .ui.message_dialog import showinfo, showwarning, showerror, askyesno
+from .ui.window_manager import create_themed_window
 
-# We need a name of plugin dir, not GalaxyGPS.py dir
+# We need a name of plugin dir, not Side-Kick.py dir
 plugin_name = os.path.basename(os.path.dirname(os.path.dirname(__file__)))
 logger = logging.getLogger(f'{appname}.{plugin_name}')
+
+# EDMC config keys for the plugin settings tab (load.py). Values are used as defaults for the plotter controls.
+NEUTRON_RANGE_KEY = 'sidekick_neutron_range'
+ROUTE_TYPE_KEY = 'sidekick_route_type'            # 'standard', 'neutron' or 'exact'
+EFFICIENCY_KEY = 'sidekick_efficiency'            # 1-100
+OVERCHARGE_KEY = 'sidekick_overcharge'            # bool: Overcharge supercharge (x6)
+ALREADY_SUPERCHARGED_KEY = 'sidekick_already_supercharged'          # bool (Exact)
+REFUEL_EVERY_SCOOPABLE_KEY = 'sidekick_refuel_every_scoopable'      # bool (Exact)
+
+
+def settings_route_labels():
+    return {
+        'standard': plugin_tl("Standard (Spansh)"),
+        'neutron': plugin_tl("Neutron Plotter"),
+        'exact': plugin_tl("Exact Plotter"),
+    }
+
+
+def make_settings_vars():
+    """Tk variables for the plugin settings, loaded from the saved EDMC config."""
+    labels = settings_route_labels()
+    route_key = config.get_str(ROUTE_TYPE_KEY, default='standard')
+    if route_key not in labels:
+        route_key = 'standard'
+    return {
+        'route_labels': labels,
+        'route': tk.StringVar(value=labels[route_key]),
+        'efficiency': tk.StringVar(value=config.get_str(EFFICIENCY_KEY, default='60') or '60'),
+        'range': tk.StringVar(value=config.get_str(NEUTRON_RANGE_KEY, default='') or ''),
+        'overcharge': tk.BooleanVar(value=config.get_bool(OVERCHARGE_KEY, default=False)),
+        'already_supercharged': tk.BooleanVar(value=config.get_bool(ALREADY_SUPERCHARGED_KEY, default=False)),
+        'refuel_every_scoopable': tk.BooleanVar(value=config.get_bool(REFUEL_EVERY_SCOOPABLE_KEY, default=False)),
+    }
+
+
+def save_settings_vars(values):
+    """Save the settings to the EDMC config. Returns messages for values that were rejected (previous kept)."""
+    problems = []
+
+    route_key = next((key for key, label in values['route_labels'].items() if label == values['route'].get()), 'standard')
+    config.set(ROUTE_TYPE_KEY, route_key)
+
+    try:
+        efficiency = int(float(values['efficiency'].get().strip()))
+        if not 1 <= efficiency <= 100:
+            raise ValueError
+        config.set(EFFICIENCY_KEY, str(efficiency))
+    except ValueError:
+        # LANG: Warning shown when the efficiency setting is not a whole number from 1 to 100
+        problems.append(plugin_tl("Efficiency must be a whole number from 1 to 100."))
+
+    text = (values['range'].get() or '').strip()
+    range_ok = True
+    if text:
+        try:
+            value = float(text)
+            if value <= 0:
+                raise ValueError
+            text = f"{value:g}"
+        except ValueError:
+            range_ok = False
+            # LANG: Warning shown when the jump range setting is not a positive number
+            problems.append(plugin_tl("Jump range must be a positive number of light years."))
+    if range_ok:
+        config.set(NEUTRON_RANGE_KEY, text)
+
+    config.set(OVERCHARGE_KEY, bool(values['overcharge'].get()))
+    config.set(ALREADY_SUPERCHARGED_KEY, bool(values['already_supercharged'].get()))
+    config.set(REFUEL_EVERY_SCOOPABLE_KEY, bool(values['refuel_every_scoopable'].get()))
+    return problems
+
+
+def _theme_widget_tree(root):
+    """Colour every widget under root with the EDMC theme colours (theme.update does not reach children)."""
+    try:
+        probe = tk.Label(root)
+        theme.update(probe)
+        bg, fg = probe.cget('background'), probe.cget('foreground')
+        probe.destroy()
+    except Exception:
+        bg, fg = '#1e1e1e', 'orange'
+
+    def _walk(widget):
+        yield widget
+        for child in widget.winfo_children():
+            yield from _walk(child)
+
+    for widget in _walk(root):
+        try:
+            if isinstance(widget, (tk.Label, tk.Checkbutton)):
+                theme.update(widget)
+                widget.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg,
+                                 selectcolor=bg, highlightthickness=0)
+            elif isinstance(widget, tk.Entry):
+                widget.configure(bg=bg, fg=fg, insertbackground=fg, highlightthickness=0)
+            elif isinstance(widget, tk.OptionMenu):
+                widget.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg, highlightthickness=0)
+                widget.nametowidget(widget['menu']).configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg)
+            elif isinstance(widget, tk.Button):
+                theme.update(widget)
+            elif isinstance(widget, tk.Frame):
+                widget.configure(bg=bg)
+        except Exception:
+            pass
 
 
 def _round_distance(val):
@@ -190,13 +295,128 @@ class SideKick():
             except Exception:
                 pass
 
+    def _saved_neutron_range(self):
+        """Neutron range (LY) saved in the plugin settings tab, or 0 when blank or invalid."""
+        try:
+            value = float(config.get_str(NEUTRON_RANGE_KEY, default='') or 0)
+            return value if value > 0 else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    def _entry_range(self):
+        """Range (LY) typed in the Options box, or 0 when empty or invalid."""
+        if not hasattr(self, 'range_entry'):
+            return 0.0
+        text = self.range_entry.get().strip()
+        if not text or text == getattr(self.range_entry, 'placeholder', ''):
+            return 0.0
+        try:
+            value = float(text)
+            return value if value > 0 else 0.0
+        except ValueError:
+            return 0.0
+
+    def apply_neutron_range_setting(self):
+        """Show the saved neutron range in the Options box (called on init and when settings change)."""
+        saved = self._saved_neutron_range()
+        if saved > 0 and hasattr(self, 'range_entry'):
+            self.range_entry.set_text(f"{saved:.2f}", placeholder_style=False)
+
+    def apply_plot_settings(self):
+        """Set the plotter controls from the saved settings (called on init and after settings are saved)."""
+        try:
+            self.efficiency_slider.set(max(1, min(100, int(float(config.get_str(EFFICIENCY_KEY, default='60') or 60)))))
+        except (TypeError, ValueError):
+            self.efficiency_slider.set(60)
+        route = config.get_str(ROUTE_TYPE_KEY, default='standard')
+        self.exact_var.set(route == 'exact')
+        self.neutron_plotter_var.set(route == 'neutron')
+        self.supercharge_overcharge.set(config.get_bool(OVERCHARGE_KEY, default=False))
+        self.exact_option_vars['is_supercharged'].set(config.get_bool(ALREADY_SUPERCHARGED_KEY, default=False))
+        self.exact_option_vars['refuel_every_scoopable'].set(config.get_bool(REFUEL_EVERY_SCOOPABLE_KEY, default=False))
+        self.apply_neutron_range_setting()
+        self._draw_supercharge_toggle()
+        self._update_plotter_button_styles()
+        self._sync_exact_mode()
+
+    def open_settings_window(self):
+        """Options window with the plotter settings. Save applies them, Cancel discards changes."""
+        existing = getattr(self, '_settings_window', None)
+        if existing is not None:
+            try:
+                if existing.winfo_exists():
+                    existing.lift()
+                    return
+            except tk.TclError:
+                pass
+
+        values = make_settings_vars()
+        window, content = create_themed_window(self.parent, plugin_tl("Side-Kick Options"))
+        self._settings_window = window
+
+        def _close():
+            self._settings_window = None
+            window._close_func()
+
+        frame = tk.Frame(content, padx=12, pady=10)
+        frame.pack(fill=tk.BOTH, expand=True)
+        frame.columnconfigure(1, weight=1)
+
+        # LANG: Options window section heading for route plotting
+        tk.Label(frame, text=plugin_tl("Plotting"), font=('Arial', 10, 'bold')).grid(row=0, columnspan=2, sticky=tk.W, pady=(0, 4))
+        # LANG: Options window label for the routing type used when you press Plot
+        tk.Label(frame, text=plugin_tl("Routing type")).grid(row=1, column=0, sticky=tk.W, pady=2)
+        tk.OptionMenu(frame, values['route'], values['route'].get(), *values['route_labels'].values()).grid(row=1, column=1, sticky=tk.W, pady=2)
+        # LANG: Options window label for the Spansh route efficiency (percent)
+        tk.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=2, column=0, sticky=tk.W, pady=2)
+        tk.Entry(frame, textvariable=values['efficiency'], width=8).grid(row=2, column=1, sticky=tk.W, pady=2)
+        # LANG: Options window label for the jump range used by the Neutron Plotter
+        tk.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=3, column=0, sticky=tk.W, pady=2)
+        tk.Entry(frame, textvariable=values['range'], width=12).grid(row=3, column=1, sticky=tk.W, pady=2)
+        # LANG: Explains the jump range setting
+        tk.Label(frame, text=plugin_tl("Used when the Range box in Options is empty. Leave blank to use the jump range from your ship loadout."),
+                 wraplength=380, justify=tk.LEFT).grid(row=4, columnspan=2, sticky=tk.W, pady=(0, 4))
+        # LANG: Options window checkbox for the Overcharge supercharge multiplier
+        tk.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=values['overcharge'], anchor=tk.W).grid(row=5, columnspan=2, sticky=tk.W, pady=2)
+
+        ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=6, columnspan=2, sticky=tk.EW, pady=8)
+        # LANG: Options window section heading for Exact Plotter options
+        tk.Label(frame, text=plugin_tl("Exact Plotter"), font=('Arial', 10, 'bold')).grid(row=7, columnspan=2, sticky=tk.W, pady=(0, 4))
+        # LANG: Options window checkbox, Exact Plotter option
+        tk.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=values['already_supercharged'], anchor=tk.W).grid(row=8, columnspan=2, sticky=tk.W, pady=2)
+        # LANG: Options window checkbox, Exact Plotter option
+        tk.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=values['refuel_every_scoopable'], anchor=tk.W).grid(row=9, columnspan=2, sticky=tk.W, pady=2)
+
+        def _save():
+            problems = save_settings_vars(values)
+            self.apply_plot_settings()
+            if problems:
+                # LANG: Warning shown when some options could not be saved
+                showwarning(window, "Side-Kick", "\n".join(problems) + "\n\n" + plugin_tl("The previous values were kept."))
+                return
+            _close()
+
+        buttons = tk.Frame(frame)
+        buttons.grid(row=10, columnspan=2, sticky=tk.E, pady=(12, 0))
+        # LANG: Options window button that saves the settings
+        tk.Button(buttons, text=plugin_tl("Save"), width=10, command=_save).pack(side=tk.LEFT, padx=(0, 6))
+        # LANG: Options window button that closes without saving
+        tk.Button(buttons, text=plugin_tl("Cancel"), width=10, command=_close).pack(side=tk.LEFT)
+
+        window.protocol('WM_DELETE_WINDOW', _close)
+        _theme_widget_tree(frame)
+        window.geometry('')
+        window.lift()
+
     def set_loadout(self, entry):
         """Store the latest Loadout journal event (called from load.py)."""
         if isinstance(entry, dict) and entry.get('event') == 'Loadout':
             self.current_loadout = entry
             try:
                 mjr = entry.get('MaxJumpRange')
-                if mjr is not None and float(mjr) > 0 and hasattr(self, 'range_entry'):
+                if self._saved_neutron_range() > 0:
+                    self.apply_neutron_range_setting()
+                elif mjr is not None and float(mjr) > 0 and hasattr(self, 'range_entry'):
                     self.range_entry.set_text(f"{float(mjr):.2f}", placeholder_style=False)
             except Exception:
                 pass
@@ -661,12 +881,13 @@ class SideKick():
             self.basic_controls_container = tk.Frame(self.frame)
             self.csv_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Import"), command=self.plot_file)
             self.view_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Route"), command=self.show_route_window)
-            self.plot_gui_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Plot"), command=self.plot_route)
+            self.plot_gui_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Plot"), command=lambda: self.show_plot_gui(True))
             self.plotting_controls_container = tk.Frame(self.frame)
             self.options_btn = tk.Button(self.plotting_controls_container, text="Options ▸", command=self._toggle_options_frame)
             self.plot_route_btn = tk.Button(self.plotting_controls_container, text=plugin_tl("Calculate"), command=self.plot_route)
             self.cancel_plot = tk.Button(self.plotting_controls_container, text=plugin_tl("Cancel"), command=lambda: self.show_plot_gui(False))
             self.clear_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Clear"), command=self.clear_route)
+            self.settings_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Options"), command=self.open_settings_window)
 
             row = 0
             self._wp_frame.grid(row=row, column=0, columnspan=4, pady=0)
@@ -698,7 +919,8 @@ class SideKick():
             self.csv_route_btn.pack(side=tk.LEFT, padx=(0, 2))
             self.view_route_btn.pack(side=tk.LEFT, padx=(0, 2))
             self.plot_gui_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.clear_route_btn.pack(side=tk.LEFT)
+            self.clear_route_btn.pack(side=tk.LEFT, padx=(0, 2))
+            self.settings_btn.pack(side=tk.LEFT)
             self.basic_controls_container.grid(row=row, column=0, padx=2, pady=0, sticky=tk.W)
             self.options_btn.pack(side=tk.LEFT, padx=(0, 6))
             self.plot_route_btn.pack(side=tk.LEFT, padx=(0, 2))
@@ -712,6 +934,7 @@ class SideKick():
 
             # Check if we're having a valid range on the fly
             self.range_entry.var.trace('w', self.check_range)
+            self.apply_plot_settings()
 
             # Initialize GUI to appropriate state
             self.update_gui()
@@ -860,6 +1083,8 @@ class SideKick():
                 self.cancel_plot.config(text=plugin_tl("Cancel"))
             if hasattr(self, 'clear_route_btn'):
                 self.clear_route_btn.config(text=plugin_tl("Clear"))
+            if hasattr(self, 'settings_btn'):
+                self.settings_btn.config(text=plugin_tl("Options"))
             
             if hasattr(self, 'supercharge_label'):
                 self.supercharge_label.config(text=plugin_tl("Supercharge"))
@@ -946,11 +1171,6 @@ class SideKick():
         self.neutron_plotter_var.set(not self.neutron_plotter_var.get())
         if self.neutron_plotter_var.get():
             self.exact_var.set(False)
-            try:
-                self.supercharge_overcharge.set(True)
-                self._draw_supercharge_toggle()
-            except Exception:
-                pass
         self._update_plotter_button_styles()
         self._sync_exact_mode()
 
@@ -971,16 +1191,19 @@ class SideKick():
         except Exception:
             pass
 
-    def _toggle_options_frame(self):
-        if self.options_expanded.get():
-            self.options_frame.grid_remove()
-            self.options_btn.config(text="Options ▸")
-            self.options_expanded.set(False)
-        else:
+    def _set_options_expanded(self, expanded):
+        if expanded:
             self.options_frame.grid()
             self.options_btn.config(text="Options ▾")
             self.options_expanded.set(True)
             self._sync_exact_mode()
+        else:
+            self.options_frame.grid_remove()
+            self.options_btn.config(text="Options ▸")
+            self.options_expanded.set(False)
+
+    def _toggle_options_frame(self):
+        self._set_options_expanded(not self.options_expanded.get())
     
     def _draw_icy_rings_toggle(self):
         """
@@ -1188,6 +1411,8 @@ class SideKick():
         for widget in route_widgets + plotting_widgets + info_labels + basic_controls_container + plotting_controls_container:
             if widget not in always_visible:
                 widget.grid_remove()
+        if hasattr(self, 'options_frame'):
+            self.options_frame.grid_remove()
         
         # Show widgets based on state
         if state == 'plotting':
@@ -1199,6 +1424,8 @@ class SideKick():
                 widget.grid_remove()
             for widget in route_widgets:
                 widget.grid_remove()
+            if hasattr(self, 'options_frame') and self.options_expanded.get():
+                self.options_frame.grid()
             self._sync_exact_mode()
         elif state == 'route' and len(self.route) > 0:
             for widget in plotting_widgets:
@@ -2402,7 +2629,7 @@ class SideKick():
         self.save_offset()
 
     def goto_changelog_page(self):
-        changelog_url = 'https://github.com/Fenris159/EDMC_GalaxyGPS/blob/master/CHANGELOG.md#'
+        changelog_url = 'https://github.com/Duceowen/SIDE-Kick/blob/master/CHANGELOG.md#'
         changelog_url += self.spansh_updater.version.replace('.', '')
         webbrowser.open(changelog_url)
 
@@ -2916,7 +3143,7 @@ class SideKick():
         try:
             job_url = "https://spansh.co.uk/api/route?"
             session = timeout_session.new_session()
-            session.headers['User-Agent'] = user_agent + ' GalaxyGPS'
+            session.headers['User-Agent'] = user_agent + ' Side-Kick'
             try:
                 results = session.post(
                     job_url,
@@ -3169,11 +3396,13 @@ class SideKick():
             range_ly = 0
             supercharge_multiplier = 6 if self.supercharge_overcharge.get() else 4
             def _try_loadout_range():
+                # Falls back to the journal after an EDMC restart, when no Loadout event has arrived yet
                 try:
-                    if self.current_loadout and isinstance(self.current_loadout, dict):
-                        mjr = self.current_loadout.get('MaxJumpRange')
+                    loadout = self.current_loadout or self._get_loadout_for_exact()
+                    if loadout and isinstance(loadout, dict):
+                        mjr = loadout.get('MaxJumpRange')
                         if mjr is None:
-                            mjr = self.current_loadout.get('maxJumpRange')
+                            mjr = loadout.get('maxJumpRange')
                         if mjr is not None and float(mjr) > 0:
                             return float(mjr)
                 except Exception:
@@ -3182,14 +3411,10 @@ class SideKick():
             if self.exact_var.get():
                 pass
             elif self.neutron_plotter_var.get():
-                try:
-                    rv = self.range_entry.get().strip() if hasattr(self, 'range_entry') else ''
-                    if rv and rv != getattr(self.range_entry, 'placeholder', ''):
-                        range_ly = float(rv)
-                    else:
-                        range_ly = _try_loadout_range()
-                except Exception:
-                    range_ly = _try_loadout_range()
+                range_ly = self._entry_range() or self._saved_neutron_range() or _try_loadout_range()
+                if range_ly <= 0:
+                    self.show_error(plugin_tl("Jump range unavailable. Enter Range (LY) in Options, or set it in the Side-Kick settings."))
+                    return
             else:
                 try:
                     rv = self.range_entry.get().strip() if hasattr(self, 'range_entry') else ''
@@ -3199,12 +3424,6 @@ class SideKick():
                 except Exception:
                     range_ly = _try_loadout_range()
                 if range_ly <= 0:
-                    try:
-                        self.options_expanded.set(True)
-                        self.options_frame.grid()
-                        self.options_btn.config(text="Options ?")
-                    except Exception:
-                        pass
                     self.show_error("Jump range unavailable. Open Options to set Range (LY), or use Exact/Neutron Plotter (uses your loadout).")
                     return
 
@@ -3284,7 +3503,7 @@ class SideKick():
 
     def clear_route(self, show_dialog=True):
         # LANG: Confirmation dialog for clearing route
-        clear = askyesno(self.parent, "GalaxyGPS", plugin_tl("Are you sure you want to clear the current route?")) if show_dialog else True
+        clear = askyesno(self.parent, "Side-Kick", plugin_tl("Are you sure you want to clear the current route?")) if show_dialog else True
 
         if clear:
             self.offset = 0
@@ -3619,7 +3838,7 @@ class SideKick():
     def cleanup_old_version(self):
         try:
             if (os.path.exists(os.path.join(self.plugin_dir, "AutoCompleter.py"))
-            and os.path.exists(os.path.join(self.plugin_dir, "GalaxyGPS"))):
+            and os.path.exists(os.path.join(self.plugin_dir, "Side-Kick"))):
                 files_list = os.listdir(self.plugin_dir)
 
                 for filename in files_list:
@@ -3631,12 +3850,12 @@ class SideKick():
 
     def check_for_update(self):
         # Use GitHub Releases API so we don't depend on branch name (master vs main)
-        github_repo = "Fenris159/EDMC_GalaxyGPS"
+        github_repo = "Duceowen/SIDE-Kick"
         self.cleanup_old_version()
         url = f"https://api.github.com/repos/{github_repo}/releases/latest"
         try:
             session = timeout_session.new_session()
-            session.headers['User-Agent'] = user_agent + ' GalaxyGPS'
+            session.headers['User-Agent'] = user_agent + ' Side-Kick'
             response = session.get(url, timeout=10)
             if response.status_code == 200:
                 data = response.json()
@@ -3647,7 +3866,7 @@ class SideKick():
                     self.update_available = True
                     self.spansh_updater = SpanshUpdater(remote_version, self.plugin_dir)
             else:
-                logger.warning(f"Could not query latest GalaxyGPS release, code: {response.status_code}; text: {response.text[:200]}")
+                logger.warning(f"Could not query latest Side-Kick release, code: {response.status_code}; text: {response.text[:200]}")
         except Exception:
             logger.warning('!! ' + traceback.format_exc(), exc_info=False)
 
@@ -3869,7 +4088,7 @@ class SideKick():
         try:
             show_carrier_details_window(self)
         except Exception as e:
-            logger.error(f"[GalaxyGPS.show_carrier_details_window] ERROR: {e}", exc_info=True)
+            logger.error(f"[Side-Kick.show_carrier_details_window] ERROR: {e}", exc_info=True)
     
     def open_inara_carrier(self, callsign: str):
         """
@@ -4112,7 +4331,7 @@ class SideKick():
             encoded_system = urllib.parse.quote(carrier_system)
             url = f"https://www.edsm.net/api-system-v1/bodies?systemName={encoded_system}"
             session = timeout_session.new_session()
-            session.headers['User-Agent'] = user_agent + ' GalaxyGPS'
+            session.headers['User-Agent'] = user_agent + ' Side-Kick'
             response = session.get(url, timeout=5)
             if response.status_code == 200:
                 system_data = response.json()
@@ -4406,13 +4625,13 @@ class SideKick():
         Shows all columns based on route type with checkboxes for yes/no fields.
         Highlights the current next waypoint row.
         """
-        logger.info(f"[GalaxyGPS.show_route_window] Button clicked! Calling windows.show_route_window()")
+        logger.info(f"[Side-Kick.show_route_window] Button clicked! Calling windows.show_route_window()")
         try:
             show_route_window(self)
         except Exception as e:
-            logger.error(f"[GalaxyGPS.show_route_window] EXCEPTION: {type(e).__name__}: {e}")
+            logger.error(f"[Side-Kick.show_route_window] EXCEPTION: {type(e).__name__}: {e}")
             import traceback
-            logger.error(f"[GalaxyGPS.show_route_window] TRACEBACK:\n{traceback.format_exc()}")
+            logger.error(f"[Side-Kick.show_route_window] TRACEBACK:\n{traceback.format_exc()}")
     
     def refresh_route_window_if_open(self):
         """

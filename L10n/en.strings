@@ -1,7 +1,7 @@
-/* GalaxyGPS Plugin English Translation Template */
+/* Side-Kick Plugin English Translation Template */
 
 /* load.py: Update notification dialog */
-"New GalaxyGPS update available!" = "New GalaxyGPS update available!";
+"New Side-Kick update available!" = "New Side-Kick update available!";
 
 /* load.py: Update installation instructions */
 "If you choose to install it, you will have to restart EDMC for it to take effect." = "If you choose to install it, you will have to restart EDMC for it to take effect.";
@@ -19,114 +19,114 @@
 "Update installed. EDMC will now close." = "Update installed. EDMC will now close.";
 
 /* load.py: Title for update-failed error dialog */
-"GalaxyGPS Update" = "GalaxyGPS Update";
+"Side-Kick Update" = "Side-Kick Update";
 
 /* load.py: Shown when update download/install failed */
 "Update failed. Check the EDMC log for details." = "Update failed. Check the EDMC log for details.";
 
 /* load.py: Error dialog title */
-"GalaxyGPS Error" = "GalaxyGPS Error";
+"Side-Kick Error" = "Side-Kick Error";
 
 /* load.py: Error message when plugin fails to initialize */
 "Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details." = "Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details.";
 
-/* GalaxyGPS.py: Button to view all fleet carriers */
+/* Side-Kick.py: Button to view all fleet carriers */
 "View All" = "View All";
 
-/* GalaxyGPS.py: Button to open Inara website */
+/* Side-Kick.py: Button to open Inara website */
 "Inara" = "Inara";
 
-/* GalaxyGPS.py: Button to find tritium on Inara */
+/* Side-Kick.py: Button to find tritium on Inara */
 "Find Trit" = "Find Trit";
 
-/* GalaxyGPS.py: Button to import route from CSV file */
+/* Side-Kick.py: Button to import route from CSV file */
 "Import file" = "Import file";
 
-/* GalaxyGPS.py: Button to view current route */
+/* Side-Kick.py: Button to view current route */
 "View Route" = "View Route";
 
-/* GalaxyGPS.py: Button to show route plotting GUI */
+/* Side-Kick.py: Button to show route plotting GUI */
 "Plot route" = "Plot route";
 
-/* GalaxyGPS.py: Button to calculate/compute route */
+/* Side-Kick.py: Button to calculate/compute route */
 "Calculate" = "Calculate";
 
-/* GalaxyGPS.py: Button to cancel route plotting */
+/* Side-Kick.py: Button to cancel route plotting */
 "Cancel" = "Cancel";
 
-/* GalaxyGPS.py: Button to clear current route */
+/* Side-Kick.py: Button to clear current route */
 "Clear route" = "Clear route";
 
-/* GalaxyGPS.py: Button text during route calculation */
+/* Side-Kick.py: Button text during route calculation */
 "Computing..." = "Computing...";
 
-/* GalaxyGPS.py: Label for fleet carrier selector */
+/* Side-Kick.py: Label for fleet carrier selector */
 "Fleet Carrier:" = "Fleet Carrier:";
 
-/* GalaxyGPS.py: Label for fleet carrier system display */
+/* Side-Kick.py: Label for fleet carrier system display */
 "System:" = "System:";
 
-/* GalaxyGPS.py: Label for icy rings status */
+/* Side-Kick.py: Label for icy rings status */
 "Icy Rings" = "Icy Rings";
 
-/* GalaxyGPS.py: Label for pristine ring status */
+/* Side-Kick.py: Label for pristine ring status */
 "Pristine" = "Pristine";
 
-/* GalaxyGPS.py: Label for fleet carrier balance */
+/* Side-Kick.py: Label for fleet carrier balance */
 "Balance:" = "Balance:";
 
-/* GalaxyGPS.py: Label for neutron star supercharge toggle */
+/* Side-Kick.py: Label for neutron star supercharge toggle */
 "Supercharge" = "Supercharge";
 
-/* GalaxyGPS.py: Placeholder text for source system input */
+/* Side-Kick.py: Placeholder text for source system input */
 "Source System" = "Source System";
 
-/* GalaxyGPS.py: Placeholder text for destination system input */
+/* Side-Kick.py: Placeholder text for destination system input */
 "Destination System" = "Destination System";
 
-/* GalaxyGPS.py: Placeholder text for jump range input */
+/* Side-Kick.py: Placeholder text for jump range input */
 "Range (LY)" = "Range (LY)";
 
-/* GalaxyGPS.py: Label for efficiency slider */
+/* Side-Kick.py: Label for efficiency slider */
 "Efficiency (%)" = "Efficiency (%)";
 
-/* GalaxyGPS.py: Confirmation dialog for clearing route */
+/* Side-Kick.py: Confirmation dialog for clearing route */
 "Are you sure you want to clear the current route?" = "Are you sure you want to clear the current route?";
 
-/* GalaxyGPS.py: Warning when no fleet carrier selected */
+/* Side-Kick.py: Warning when no fleet carrier selected */
 "No Carrier Selected" = "No Carrier Selected";
 
-/* GalaxyGPS.py: Message when no fleet carrier selected */
+/* Side-Kick.py: Message when no fleet carrier selected */
 "Please select a fleet carrier first." = "Please select a fleet carrier first.";
 
-/* GalaxyGPS.py: Error dialog title */
+/* Side-Kick.py: Error dialog title */
 "Error" = "Error";
 
-/* GalaxyGPS.py: Error opening Inara website */
+/* Side-Kick.py: Error opening Inara website */
 "Failed to open Inara page." = "Failed to open Inara page.";
 
-/* GalaxyGPS.py: Warning when carrier system unknown */
+/* Side-Kick.py: Warning when carrier system unknown */
 "No System" = "No System";
 
-/* GalaxyGPS.py: Message when carrier system unknown */
+/* Side-Kick.py: Message when carrier system unknown */
 "Could not determine carrier's current system." = "Could not determine carrier's current system.";
 
-/* GalaxyGPS.py: Error opening Inara tritium search */
+/* Side-Kick.py: Error opening Inara tritium search */
 "Failed to open Inara Tritium search." = "Failed to open Inara Tritium search.";
 
-/* GalaxyGPS.py: Warning when no carrier data available */
+/* Side-Kick.py: Warning when no carrier data available */
 "No Carrier Data" = "No Carrier Data";
 
-/* GalaxyGPS.py: Message when no carrier data available */
+/* Side-Kick.py: Message when no carrier data available */
 "No fleet carrier data available." = "No fleet carrier data available.";
 
-/* GalaxyGPS.py: Warning when carrier system location unknown */
+/* Side-Kick.py: Warning when carrier system location unknown */
 "Could not determine carrier's current system location." = "Could not determine carrier's current system location.";
 
-/* GalaxyGPS.py: Warning when no carrier selected */
+/* Side-Kick.py: Warning when no carrier selected */
 "No Carrier" = "No Carrier";
 
-/* GalaxyGPS.py: Message when no carrier selected */
+/* Side-Kick.py: Message when no carrier selected */
 "No fleet carrier selected." = "No fleet carrier selected.";
 
 /* windows.py: Window title for fleet carrier list */
@@ -159,22 +159,22 @@
 /* windows.py: Error opening ships details */
 "Failed to open ships details: {ERROR}" = "Failed to open ships details: {ERROR}";
 
-/* GalaxyGPS.py: Label prefix for next waypoint in route */
+/* Side-Kick.py: Label prefix for next waypoint in route */
 "Next waypoint: " = "Next waypoint: ";
 
-/* GalaxyGPS.py: Label for estimated jumps remaining */
+/* Side-Kick.py: Label for estimated jumps remaining */
 "Estimated jumps left: " = "Estimated jumps left: ";
 
-/* GalaxyGPS.py: Label for bodies to scan at current system */
+/* Side-Kick.py: Label for bodies to scan at current system */
 "Bodies to scan at: " = "Bodies to scan at: ";
 
-/* GalaxyGPS.py: Warning label when tritium restock needed */
+/* Side-Kick.py: Warning label when tritium restock needed */
 "Warning: Restock Tritium" = "Warning: Restock Tritium";
 
-/* GalaxyGPS.py: Reminder label to refuel ship */
+/* Side-Kick.py: Reminder label to refuel ship */
 "Time to scoop some fuel" = "Time to scoop some fuel";
 
-/* GalaxyGPS.py: Label for next waypoint jumps count */
+/* Side-Kick.py: Label for next waypoint jumps count */
 "Next waypoint jumps" = "Next waypoint jumps";
 
 /* windows.py: Window title for fleet carrier details */
@@ -183,19 +183,19 @@
 /* windows.py: Window title for route view */
 "Route View" = "Route View";
 
-/* GalaxyGPS.py: Message shown at start of route */
+/* Side-Kick.py: Message shown at start of route */
 "Start of the journey" = "Start of the journey";
 
-/* GalaxyGPS.py: Label for remaining jumps after current waypoint */
+/* Side-Kick.py: Label for remaining jumps after current waypoint */
 "Remaining jumps afterwards" = "Remaining jumps afterwards";
 
-/* GalaxyGPS.py: Message shown when route is completed */
+/* Side-Kick.py: Message shown when route is completed */
 "Finished" = "Finished";
 
-/* GalaxyGPS.py: Label for next jump distance in LY */
+/* Side-Kick.py: Label for next jump distance in LY */
 "Next jump LY" = "Next jump LY";
 
-/* GalaxyGPS.py: Label for distance remaining to destination */
+/* Side-Kick.py: Label for distance remaining to destination */
 "Distance Remaining" = "Distance Remaining";
 
 /* Fleet Carrier window headers */
@@ -238,22 +238,22 @@
 "Estimated Scan Value" = "Estimated Scan Value";
 "Estimated Mapping Value" = "Estimated Mapping Value";
 
-/* GalaxyGPS.py: Label for fuel used in route */
+/* Side-Kick.py: Label for fuel used in route */
 "Fuel Used" = "Fuel Used";
 
-/* GalaxyGPS.py: Label for fuel remaining in route */
+/* Side-Kick.py: Label for fuel remaining in route */
 "Fuel Remaining" = "Fuel Remaining";
 
-/* GalaxyGPS.py: Label for number of jumps to waypoint */
+/* Side-Kick.py: Label for number of jumps to waypoint */
 "Number of Jumps" = "Number of Jumps";
 
-/* GalaxyGPS.py: Urgent warning to restock tritium */
+/* Side-Kick.py: Urgent warning to restock tritium */
 "Restock Tritium Now" = "Restock Tritium Now";
 
-/* GalaxyGPS.py: Warning when destination system is missing in route planner */
+/* Side-Kick.py: Warning when destination system is missing in route planner */
 "Please provide a destination system." = "Please provide a destination system.";
 
-/* GalaxyGPS.py: Error message when route plotting fails */
+/* Side-Kick.py: Error message when route plotting fails */
 "Error while trying to plot a route, please try again." = "Error while trying to plot a route, please try again.";
 
 /* message_dialog.py: Yes button in confirmation dialogs */
@@ -265,7 +265,7 @@
 /* message_dialog.py: OK button in dialogs */
 "OK" = "OK";
 
-/* message_dialog.py: Cancel button in dialogs - already defined in GalaxyGPS.py but also used here */
+/* message_dialog.py: Cancel button in dialogs - already defined in Side-Kick.py but also used here */
 /* "Cancel" = "Cancel"; */
 
 /* windows.py: Cargo Details window title */

@@ -1,8 +1,33 @@
 
 
-# EDMC_GalaxyGPS Changelog
+# Side-Kick Changelog
 
 All notable changes to this project will be documented in this file.
+
+## 2.0.0
+
+Side-Kick replaces the GalaxyGPS name. Entries below 2.0.0 keep their original GalaxyGPS wording.
+
+### Changed
+
+- **Renamed to Side-Kick**: the plugin name, window titles, log messages and all translations now say Side-Kick. Internal module names are unchanged, so the public API (`sidekick.api`) and existing integrations keep working. The `EDMC_GALAXYGPS_XCLIP` environment variable is unchanged.
+- **Updates now come from `Duceowen/SIDE-Kick`**. The auto-updater and update check previously pointed at the original upstream repository.
+- Neutron Plotter no longer forces Overcharge on. The Overcharge setting controls it, and it is off by default.
+
+### Added
+
+- **Plotting settings** in EDMC Settings > Plugins > Side-Kick: routing type (Standard, Neutron, Exact), efficiency, jump range (LY), Overcharge supercharge (x6), Already supercharged and Refuel every scoopable star (Exact).
+- **Options button** next to Clear that opens a Side-Kick Options window with the same settings. Save applies them; Cancel discards changes.
+
+### Fixed
+
+- **Plot** now opens the plotting panel (Options, Calculate, Cancel) instead of trying to calculate straight away, so the Options button and range box are reachable.
+- Routes no longer fail with "jump range unavailable" after an EDMC restart: the loadout is read from the journal when no live Loadout event has arrived.
+- The Options panel no longer pops open when a route fails. The message now says where to enter the range.
+- Neutron Plotter checks the jump range before it contacts Spansh, so it no longer sends a route with a range of 0.
+- The Options window text uses the EDMC theme colours.
+
+---
 
 ## Version Reset Notice
 

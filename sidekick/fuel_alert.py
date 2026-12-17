@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 
-logger = logging.getLogger('EDMC.GalaxyGPS.fuel')
+logger = logging.getLogger('EDMC.Side-Kick.fuel')
 
 # ---- Tunables -----------------------------------------------------------------
 ENABLED = True
@@ -51,7 +51,7 @@ def _get_overlay():
         try:
             from overlay_plugin.overlay_api import define_plugin_group  # type: ignore
             define_plugin_group(
-                plugin_group="GalaxyGPS",
+                plugin_group="Side-Kick",
                 id_prefix_group="scoop-alert",
                 id_prefixes=[GROUP_PREFIX],
                 id_prefix_group_anchor="center",

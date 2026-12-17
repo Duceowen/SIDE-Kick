@@ -12,7 +12,7 @@ import time
 
 import requests  # type: ignore
 
-logger = logging.getLogger('EDMC.GalaxyGPS.exact')
+logger = logging.getLogger('EDMC.Side-Kick.exact')
 
 GENERIC_ROUTE_URL = "https://spansh.co.uk/api/generic/route"
 RESULTS_URL = "https://spansh.co.uk/api/results/{job}"
@@ -21,7 +21,7 @@ RESULTS_URL = "https://spansh.co.uk/api/results/{job}"
 MAX_WAIT_SECONDS = 240
 POLL_INTERVAL_SECONDS = 2
 
-APP_NAME = "GalaxyGPS"
+APP_NAME = "Side-Kick"
 APP_VERSION = "1"
 
 # FSD data. The Spansh site computes its request fields from these tables.
@@ -235,7 +235,7 @@ def plot_exact_route(source, destination, loadout, options=None, max_wait=MAX_WA
     form = build_route_form(source, destination, loadout, options)
 
     session = requests.Session()
-    session.headers['User-Agent'] = 'GalaxyGPS'
+    session.headers['User-Agent'] = 'Side-Kick'
     try:
         resp = session.post(GENERIC_ROUTE_URL, data=form, timeout=30)
     except requests.RequestException as e:

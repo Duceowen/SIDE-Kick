@@ -22,7 +22,7 @@ from .ui.window_manager import create_themed_window, restore_window_position
 from .ui.widget_styler import style_scrollbars
 from .ui.message_dialog import showinfo, showwarning, showerror
 
-# Use same logger format as GalaxyGPS.py
+# Use same logger format as Side-Kick.py
 plugin_name = os.path.basename(os.path.dirname(os.path.dirname(__file__)))
 logger = logging.getLogger(f'{appname}.{plugin_name}')
 

@@ -1,22 +1,22 @@
 """
-GalaxyGPS Public API
+Side-Kick Public API
 
 This module provides a safe, stable API for other EDMC plugins to access
-GalaxyGPS data and functionality.
+Side-Kick data and functionality.
 
 Usage from other plugins:
     try:
-        import sidekick.api as galaxygps_api
+        import sidekick.api as sidekick_api
         
         # Check if API is available
-        if galaxygps_api.is_available():
+        if sidekick_api.is_available():
             # Get current route information
-            route_info = galaxygps_api.get_route_info()
+            route_info = sidekick_api.get_route_info()
             
             # Get fleet carrier data
-            carriers = galaxygps_api.get_fleet_carriers()
+            carriers = sidekick_api.get_fleet_carriers()
     except ImportError:
-        # GalaxyGPS plugin not installed
+        # Side-Kick plugin not installed
         pass
 
 API Version: Mirrors plugin version (version.json). Use get_version() at runtime.
@@ -30,7 +30,7 @@ from copy import deepcopy
 
 from config import appname  # type: ignore
 
-# Module-level reference to the GalaxyGPS instance
+# Module-level reference to the Side-Kick instance
 _galaxy_gps_instance = None
 
 # API version: set at registration to match plugin version (version.json)
@@ -44,40 +44,40 @@ logger = logging.getLogger(f'{appname}.{_plugin_name}')
 
 def _get_instance():
     """
-    Internal function to get the GalaxyGPS instance.
+    Internal function to get the Side-Kick instance.
     
     Returns:
-        GalaxyGPS instance or None if not initialized
+        Side-Kick instance or None if not initialized
     """
     return _galaxy_gps_instance
 
 
 def register_instance(instance):
     """
-    Register the GalaxyGPS instance for API access.
+    Register the Side-Kick instance for API access.
     
     This is called internally by load.py during plugin initialization.
     Other plugins should NOT call this function.
     
     Args:
-        instance: The GalaxyGPS instance
+        instance: The Side-Kick instance
     """
     global _galaxy_gps_instance, API_VERSION
     _galaxy_gps_instance = instance
     # Mirror main program version (version.json) so API version matches plugin release
     API_VERSION = str(getattr(instance, 'plugin_version', API_VERSION))
-    logger.info(f"[GalaxyGPS API] Registered instance, API version {API_VERSION}")
+    logger.info(f"[Side-Kick API] Registered instance, API version {API_VERSION}")
 
 
 def is_available() -> bool:
     """
-    Check if the GalaxyGPS API is available.
+    Check if the Side-Kick API is available.
     
     Returns:
-        True if GalaxyGPS is loaded and API is ready, False otherwise
+        True if Side-Kick is loaded and API is ready, False otherwise
         
     Example:
-        if galaxygps_api.is_available():
+        if sidekick_api.is_available():
             # Safe to use API
             pass
     """
@@ -96,7 +96,7 @@ def get_version() -> str:
 
 def get_plugin_version() -> Optional[str]:
     """
-    Get the GalaxyGPS plugin version.
+    Get the Side-Kick plugin version.
     
     Returns:
         Plugin version string or None if not available
@@ -130,7 +130,7 @@ def get_route_info() -> Optional[Dict[str, Any]]:
         }
         
     Example:
-        route = galaxygps_api.get_route_info()
+        route = sidekick_api.get_route_info()
         if route and route['is_loaded']:
             print(f"Next stop: {route['next_stop']}")
             print(f"Jumps left: {route['jumps_left']}")
@@ -160,7 +160,7 @@ def get_route_info() -> Optional[Dict[str, Any]]:
             'fuel_used': instance.fuel_used if hasattr(instance, 'fuel_used') else 0.0
         }
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting route info: {e}")
+        logger.error(f"[Side-Kick API] Error getting route info: {e}")
         return None
 
 
@@ -173,7 +173,7 @@ def get_route_waypoints() -> Optional[List[str]]:
         Returns a copy to prevent external modification.
         
     Example:
-        waypoints = galaxygps_api.get_route_waypoints()
+        waypoints = sidekick_api.get_route_waypoints()
         if waypoints:
             print(f"Route has {len(waypoints)} waypoints")
             print(f"First waypoint: {waypoints[0]}")
@@ -186,7 +186,7 @@ def get_route_waypoints() -> Optional[List[str]]:
         # Return a copy to prevent external modification
         return deepcopy(instance.route)
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting route waypoints: {e}")
+        logger.error(f"[Side-Kick API] Error getting route waypoints: {e}")
         return None
 
 
@@ -198,7 +198,7 @@ def get_current_waypoint() -> Optional[str]:
         System name (string) or None if no route loaded
         
     Example:
-        current = galaxygps_api.get_current_waypoint()
+        current = sidekick_api.get_current_waypoint()
         if current:
             print(f"Current waypoint: {current}")
     """
@@ -225,7 +225,7 @@ def get_route_progress() -> Optional[Dict[str, Any]]:
         }
         
     Example:
-        progress = galaxygps_api.get_route_progress()
+        progress = sidekick_api.get_route_progress()
         if progress:
             print(f"{progress['percent_complete']:.1f}% complete")
     """
@@ -249,7 +249,7 @@ def get_route_progress() -> Optional[Dict[str, Any]]:
             'next_waypoint': next_waypoint
         }
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting route progress: {e}")
+        logger.error(f"[Side-Kick API] Error getting route progress: {e}")
         return None
 
 
@@ -287,7 +287,7 @@ def get_fleet_carriers() -> Optional[List[Dict[str, Any]]]:
         }
         
     Example:
-        carriers = galaxygps_api.get_fleet_carriers()
+        carriers = sidekick_api.get_fleet_carriers()
         if carriers:
             for carrier in carriers:
                 print(f"{carrier['callsign']}: {carrier['name']}")
@@ -305,7 +305,7 @@ def get_fleet_carriers() -> Optional[List[Dict[str, Any]]]:
         carriers_list = list(carriers_dict.values())
         return deepcopy(carriers_list)
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting fleet carriers: {e}")
+        logger.error(f"[Side-Kick API] Error getting fleet carriers: {e}")
         return None
 
 
@@ -322,7 +322,7 @@ def get_fleet_carrier(callsign: str) -> Optional[Dict[str, Any]]:
         Returns a deep copy to prevent external modification.
         
     Example:
-        carrier = galaxygps_api.get_fleet_carrier("ABC-123")
+        carrier = sidekick_api.get_fleet_carrier("ABC-123")
         if carrier:
             print(f"Carrier location: {carrier['current_system']}")
     """
@@ -334,13 +334,13 @@ def get_fleet_carrier(callsign: str) -> Optional[Dict[str, Any]]:
         carrier = instance.fleet_carrier_manager.get_carrier(callsign)
         return deepcopy(carrier) if carrier else None
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting fleet carrier {callsign}: {e}")
+        logger.error(f"[Side-Kick API] Error getting fleet carrier {callsign}: {e}")
         return None
 
 
 def get_selected_fleet_carrier() -> Optional[Dict[str, Any]]:
     """
-    Get the currently selected fleet carrier in the GalaxyGPS UI.
+    Get the currently selected fleet carrier in the Side-Kick UI.
     
     Returns:
         Dictionary containing carrier information (see get_fleet_carriers for format),
@@ -348,7 +348,7 @@ def get_selected_fleet_carrier() -> Optional[Dict[str, Any]]:
         Returns a deep copy to prevent external modification.
         
     Example:
-        carrier = galaxygps_api.get_selected_fleet_carrier()
+        carrier = sidekick_api.get_selected_fleet_carrier()
         if carrier:
             print(f"Selected: {carrier['callsign']}")
     """
@@ -364,7 +364,7 @@ def get_selected_fleet_carrier() -> Optional[Dict[str, Any]]:
         carrier = instance.fleet_carrier_manager.get_carrier(callsign)
         return deepcopy(carrier) if carrier else None
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting selected fleet carrier: {e}")
+        logger.error(f"[Side-Kick API] Error getting selected fleet carrier: {e}")
         return None
 
 
@@ -388,7 +388,7 @@ def get_fleet_carrier_cargo(callsign: str) -> Optional[List[Dict[str, Any]]]:
         }
         
     Example:
-        cargo = galaxygps_api.get_fleet_carrier_cargo("ABC-123")
+        cargo = sidekick_api.get_fleet_carrier_cargo("ABC-123")
         if cargo:
             for item in cargo:
                 print(f"{item['localized_name']}: {item['quantity']}")
@@ -401,7 +401,7 @@ def get_fleet_carrier_cargo(callsign: str) -> Optional[List[Dict[str, Any]]]:
         cargo = instance.cargo_manager.get_cargo_for_carrier(callsign)
         return deepcopy(cargo) if cargo else []
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting cargo for {callsign}: {e}")
+        logger.error(f"[Side-Kick API] Error getting cargo for {callsign}: {e}")
         return None
 
 
@@ -425,7 +425,7 @@ def get_fleet_carrier_ships(callsign: str) -> Optional[List[Dict[str, Any]]]:
         }
         
     Example:
-        ships = galaxygps_api.get_fleet_carrier_ships("ABC-123")
+        ships = sidekick_api.get_fleet_carrier_ships("ABC-123")
         if ships:
             print(f"Carrier has {len(ships)} ships stored")
     """
@@ -437,7 +437,7 @@ def get_fleet_carrier_ships(callsign: str) -> Optional[List[Dict[str, Any]]]:
         ships = instance.ships_manager.get_ships_for_carrier(callsign)
         return deepcopy(ships) if ships else []
     except Exception as e:
-        logger.error(f"[GalaxyGPS API] Error getting ships for {callsign}: {e}")
+        logger.error(f"[Side-Kick API] Error getting ships for {callsign}: {e}")
         return None
 
 
@@ -453,7 +453,7 @@ def get_current_system() -> Optional[str]:
         System name (string) or None if not available
         
     Example:
-        system = galaxygps_api.get_current_system()
+        system = sidekick_api.get_current_system()
         if system:
             print(f"Current system: {system}")
     """
@@ -472,7 +472,7 @@ def get_current_station() -> Optional[str]:
         Station name (string) or None if not docked
         
     Example:
-        station = galaxygps_api.get_current_station()
+        station = sidekick_api.get_current_station()
         if station:
             print(f"Docked at: {station}")
     """
@@ -491,7 +491,7 @@ def is_docked() -> bool:
         True if docked, False otherwise
         
     Example:
-        if galaxygps_api.is_docked():
+        if sidekick_api.is_docked():
             print("Player is docked")
     """
     instance = _get_instance()
@@ -507,7 +507,7 @@ def is_docked() -> bool:
 
 def get_api_info() -> Dict[str, str]:
     """
-    Get information about the GalaxyGPS API.
+    Get information about the Side-Kick API.
     
     Returns:
         Dictionary containing API metadata:
@@ -519,14 +519,14 @@ def get_api_info() -> Dict[str, str]:
         }
         
     Example:
-        info = galaxygps_api.get_api_info()
-        print(f"GalaxyGPS API v{info['api_version']}")
+        info = sidekick_api.get_api_info()
+        print(f"Side-Kick API v{info['api_version']}")
     """
     return {
         'api_version': API_VERSION,
         'plugin_version': get_plugin_version() or "Unknown",
         'available': is_available(),
-        'description': 'GalaxyGPS Public API for EDMC plugins'
+        'description': 'Side-Kick Public API for EDMC plugins'
     }
 
 
@@ -536,13 +536,13 @@ def get_api_info() -> Dict[str, str]:
 
 def _get_raw_instance():
     """
-    INTERNAL USE ONLY - Get raw GalaxyGPS instance.
+    INTERNAL USE ONLY - Get raw Side-Kick instance.
     
     This function is for internal use only and may be removed in future versions.
     Other plugins should use the public API functions instead.
     
     Returns:
-        GalaxyGPS instance or None
+        Side-Kick instance or None
     """
-    logger.warning("[GalaxyGPS API] _get_raw_instance() called - this is for internal use only")
+    logger.warning("[Side-Kick API] _get_raw_instance() called - this is for internal use only")
     return _get_instance()

@@ -172,7 +172,7 @@ class AutoCompleter(PlaceHolder):
             url = "https://spansh.co.uk/api/systems?"
             try:
                 session = timeout_session.new_session()
-                session.headers['User-Agent'] = user_agent + ' GalaxyGPS'
+                session.headers['User-Agent'] = user_agent + ' Side-Kick'
                 results = session.get(url, params={'q': inp}, timeout=3)
                 lista = json.loads(results.content)
                 if lista:

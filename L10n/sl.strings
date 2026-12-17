@@ -1,7 +1,7 @@
-/* GalaxyGPS Plugin Slovenian Translation */
+/* Side-Kick Plugin Slovenian Translation */
 
 /* load.py: Update notification dialog */
-"New GalaxyGPS update available!" = "Na voljo je nova posodobitev GalaxyGPS!";
+"New Side-Kick update available!" = "Na voljo je nova posodobitev Side-Kick!";
 
 /* load.py: Update installation instructions */
 "If you choose to install it, you will have to restart EDMC for it to take effect." = "Če se odločite za namestitev, boste morali znova zagnati EDMC, da začne veljati.";
@@ -19,114 +19,114 @@
 "Update installed. EDMC will now close." = "Posodobitev nameščena. EDMC se bo zdaj zaprl.";
 
 /* load.py: Title for update-failed error dialog */
-"GalaxyGPS Update" = "Posodobitev GalaxyGPS";
+"Side-Kick Update" = "Posodobitev Side-Kick";
 
 /* load.py: Shown when update download/install failed */
 "Update failed. Check the EDMC log for details." = "Posodobitev ni uspela. Za podrobnosti preverite dnevnik EDMC.";
 
 /* load.py: Error dialog title */
-"GalaxyGPS Error" = "Napaka GalaxyGPS";
+"Side-Kick Error" = "Napaka Side-Kick";
 
 /* load.py: Error message when plugin fails to initialize */
 "Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details." = "Inicializacija vtičnika ni uspela:{CR}{ERROR}{CR}{CR}Za podrobnosti preverite dnevnik EDMC.";
 
-/* GalaxyGPS.py: Button to view all fleet carriers */
+/* Side-Kick.py: Button to view all fleet carriers */
 "View All" = "Prikaži vse";
 
-/* GalaxyGPS.py: Button to open Inara website */
+/* Side-Kick.py: Button to open Inara website */
 "Inara" = "Inara";
 
-/* GalaxyGPS.py: Button to find tritium on Inara */
+/* Side-Kick.py: Button to find tritium on Inara */
 "Find Trit" = "Poišči tritij";
 
-/* GalaxyGPS.py: Button to import route from CSV file */
+/* Side-Kick.py: Button to import route from CSV file */
 "Import file" = "Uvozi datoteko";
 
-/* GalaxyGPS.py: Button to view current route */
+/* Side-Kick.py: Button to view current route */
 "View Route" = "Prikaži pot";
 
-/* GalaxyGPS.py: Button to show route plotting GUI */
+/* Side-Kick.py: Button to show route plotting GUI */
 "Plot route" = "Načrtuj pot";
 
-/* GalaxyGPS.py: Button to calculate/compute route */
+/* Side-Kick.py: Button to calculate/compute route */
 "Calculate" = "Izračunaj";
 
-/* GalaxyGPS.py: Button to cancel route plotting */
+/* Side-Kick.py: Button to cancel route plotting */
 "Cancel" = "Prekliči";
 
-/* GalaxyGPS.py: Button to clear current route */
+/* Side-Kick.py: Button to clear current route */
 "Clear route" = "Počisti pot";
 
-/* GalaxyGPS.py: Button text during route calculation */
+/* Side-Kick.py: Button text during route calculation */
 "Computing..." = "Računanje...";
 
-/* GalaxyGPS.py: Label for fleet carrier selector */
+/* Side-Kick.py: Label for fleet carrier selector */
 "Fleet Carrier:" = "Nosilec flote:";
 
-/* GalaxyGPS.py: Label for fleet carrier system display */
+/* Side-Kick.py: Label for fleet carrier system display */
 "System:" = "Sistem:";
 
-/* GalaxyGPS.py: Label for icy rings status */
+/* Side-Kick.py: Label for icy rings status */
 "Icy Rings" = "Ledeni obroči";
 
-/* GalaxyGPS.py: Label for pristine ring status */
+/* Side-Kick.py: Label for pristine ring status */
 "Pristine" = "Nedotaknjen";
 
-/* GalaxyGPS.py: Label for fleet carrier balance */
+/* Side-Kick.py: Label for fleet carrier balance */
 "Balance:" = "Stanje:";
 
-/* GalaxyGPS.py: Label for neutron star supercharge toggle */
+/* Side-Kick.py: Label for neutron star supercharge toggle */
 "Supercharge" = "Naboj";
 
-/* GalaxyGPS.py: Placeholder text for source system input */
+/* Side-Kick.py: Placeholder text for source system input */
 "Source System" = "Izvorni sistem";
 
-/* GalaxyGPS.py: Placeholder text for destination system input */
+/* Side-Kick.py: Placeholder text for destination system input */
 "Destination System" = "Ciljni sistem";
 
-/* GalaxyGPS.py: Placeholder text for jump range input */
+/* Side-Kick.py: Placeholder text for jump range input */
 "Range (LY)" = "Doseg (LY)";
 
-/* GalaxyGPS.py: Label for efficiency slider */
+/* Side-Kick.py: Label for efficiency slider */
 "Efficiency (%)" = "Učinkovitost (%)";
 
-/* GalaxyGPS.py: Confirmation dialog for clearing route */
+/* Side-Kick.py: Confirmation dialog for clearing route */
 "Are you sure you want to clear the current route?" = "Ali ste prepričani, da želite počistiti trenutno pot?";
 
-/* GalaxyGPS.py: Warning when no fleet carrier selected */
+/* Side-Kick.py: Warning when no fleet carrier selected */
 "No Carrier Selected" = "Nosilec ni izbran";
 
-/* GalaxyGPS.py: Message when no fleet carrier selected */
+/* Side-Kick.py: Message when no fleet carrier selected */
 "Please select a fleet carrier first." = "Najprej izberite nosilec flote.";
 
-/* GalaxyGPS.py: Error dialog title */
+/* Side-Kick.py: Error dialog title */
 "Error" = "Napaka";
 
-/* GalaxyGPS.py: Error opening Inara website */
+/* Side-Kick.py: Error opening Inara website */
 "Failed to open Inara page." = "Stran Inara ni bila odprta.";
 
-/* GalaxyGPS.py: Warning when carrier system unknown */
+/* Side-Kick.py: Warning when carrier system unknown */
 "No System" = "Ni sistema";
 
-/* GalaxyGPS.py: Message when carrier system unknown */
+/* Side-Kick.py: Message when carrier system unknown */
 "Could not determine carrier's current system." = "Ni mogoče določiti trenutnega sistema nosilca.";
 
-/* GalaxyGPS.py: Error opening Inara tritium search */
+/* Side-Kick.py: Error opening Inara tritium search */
 "Failed to open Inara Tritium search." = "Iskanje tritija v Inara ni bilo odprto.";
 
-/* GalaxyGPS.py: Warning when no carrier data available */
+/* Side-Kick.py: Warning when no carrier data available */
 "No Carrier Data" = "Ni podatkov nosilca";
 
-/* GalaxyGPS.py: Message when no carrier data available */
+/* Side-Kick.py: Message when no carrier data available */
 "No fleet carrier data available." = "Podatki nosilca flote niso na voljo.";
 
-/* GalaxyGPS.py: Warning when carrier system location unknown */
+/* Side-Kick.py: Warning when carrier system location unknown */
 "Could not determine carrier's current system location." = "Ni mogoče določiti lokacije trenutnega sistema nosilca.";
 
-/* GalaxyGPS.py: Warning when no carrier selected */
+/* Side-Kick.py: Warning when no carrier selected */
 "No Carrier" = "Ni nosilca";
 
-/* GalaxyGPS.py: Message when no carrier selected */
+/* Side-Kick.py: Message when no carrier selected */
 "No fleet carrier selected." = "Nosilec flote ni izbran.";
 
 /* windows.py: Window title for fleet carrier list */
@@ -159,22 +159,22 @@
 /* windows.py: Error opening ships details */
 "Failed to open ships details: {ERROR}" = "Odprtje podrobnosti ladij ni uspelo: {ERROR}";
 
-/* GalaxyGPS.py: Label prefix for next waypoint in route */
+/* Side-Kick.py: Label prefix for next waypoint in route */
 "Next waypoint: " = "Naslednja točka: ";
 
-/* GalaxyGPS.py: Label for estimated jumps remaining */
+/* Side-Kick.py: Label for estimated jumps remaining */
 "Estimated jumps left: " = "Ocenjeno preostalih skokov: ";
 
-/* GalaxyGPS.py: Label for bodies to scan at current system */
+/* Side-Kick.py: Label for bodies to scan at current system */
 "Bodies to scan at: " = "Telesa za skeniranje v: ";
 
-/* GalaxyGPS.py: Warning label when tritium restock needed */
+/* Side-Kick.py: Warning label when tritium restock needed */
 "Warning: Restock Tritium" = "Opozorilo: Dopolnite tritij";
 
-/* GalaxyGPS.py: Reminder label to refuel ship */
+/* Side-Kick.py: Reminder label to refuel ship */
 "Time to scoop some fuel" = "Čas za zbiranje goriva";
 
-/* GalaxyGPS.py: Label for next waypoint jumps count */
+/* Side-Kick.py: Label for next waypoint jumps count */
 "Next waypoint jumps" = "Skoki do naslednje točke";
 
 /* windows.py: Window title for fleet carrier details */
@@ -183,19 +183,19 @@
 /* windows.py: Window title for route view */
 "Route View" = "Pogled poti";
 
-/* GalaxyGPS.py: Message shown at start of route */
+/* Side-Kick.py: Message shown at start of route */
 "Start of the journey" = "Začetek potovanja";
 
-/* GalaxyGPS.py: Label for remaining jumps after current waypoint */
+/* Side-Kick.py: Label for remaining jumps after current waypoint */
 "Remaining jumps afterwards" = "Preostali skoki nato";
 
-/* GalaxyGPS.py: Message shown when route is completed */
+/* Side-Kick.py: Message shown when route is completed */
 "Finished" = "Končano";
 
-/* GalaxyGPS.py: Label for next jump distance in LY */
+/* Side-Kick.py: Label for next jump distance in LY */
 "Next jump LY" = "Naslednji skok LY";
 
-/* GalaxyGPS.py: Label for distance remaining to destination */
+/* Side-Kick.py: Label for distance remaining to destination */
 "Distance Remaining" = "Preostala razdalja";
 
 /* Fleet Carrier window headers */
@@ -238,22 +238,22 @@
 "Estimated Scan Value" = "Ocenjena vrednost skeniranja";
 "Estimated Mapping Value" = "Ocenjena vrednost kartiranja";
 
-/* GalaxyGPS.py: Label for fuel used in route */
+/* Side-Kick.py: Label for fuel used in route */
 "Fuel Used" = "Porabljeno gorivo";
 
-/* GalaxyGPS.py: Label for fuel remaining in route */
+/* Side-Kick.py: Label for fuel remaining in route */
 "Fuel Remaining" = "Preostalo gorivo";
 
-/* GalaxyGPS.py: Label for number of jumps to waypoint */
+/* Side-Kick.py: Label for number of jumps to waypoint */
 "Number of Jumps" = "Število skokov";
 
-/* GalaxyGPS.py: Urgent warning to restock tritium */
+/* Side-Kick.py: Urgent warning to restock tritium */
 "Restock Tritium Now" = "Dopolnite tritij zdaj";
 
-/* GalaxyGPS.py: Warning when destination system is missing in route planner */
+/* Side-Kick.py: Warning when destination system is missing in route planner */
 "Please provide a destination system." = "Prosimo, navedite ciljni sistem.";
 
-/* GalaxyGPS.py: Error message when route plotting fails */
+/* Side-Kick.py: Error message when route plotting fails */
 "Error while trying to plot a route, please try again." = "Napaka pri poskusu načrtovanja poti, prosimo poskusite znova.";
 
 /* message_dialog.py: Yes button in confirmation dialogs */
@@ -265,7 +265,7 @@
 /* message_dialog.py: OK button in dialogs */
 "OK" = "V redu";
 
-/* message_dialog.py: Cancel button in dialogs - already defined in GalaxyGPS.py but also used here */
+/* message_dialog.py: Cancel button in dialogs - already defined in Side-Kick.py but also used here */
 /* "Cancel" = "Prekliči"; */
 
 /* windows.py: Cargo Details window title */

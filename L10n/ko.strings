@@ -1,7 +1,7 @@
-/* GalaxyGPS Plugin Korean Translation */
+/* Side-Kick Plugin Korean Translation */
 
 /* load.py: Update notification dialog */
-"New GalaxyGPS update available!" = "새로운 GalaxyGPS 업데이트를 사용할 수 있습니다!";
+"New Side-Kick update available!" = "새로운 Side-Kick 업데이트를 사용할 수 있습니다!";
 
 /* load.py: Update installation instructions */
 "If you choose to install it, you will have to restart EDMC for it to take effect." = "설치를 선택하면 적용을 위해 EDMC를 다시 시작해야 합니다.";
@@ -19,114 +19,114 @@
 "Update installed. EDMC will now close." = "업데이트가 설치되었습니다. EDMC를 종료합니다.";
 
 /* load.py: Title for update-failed error dialog */
-"GalaxyGPS Update" = "GalaxyGPS 업데이트";
+"Side-Kick Update" = "Side-Kick 업데이트";
 
 /* load.py: Shown when update download/install failed */
 "Update failed. Check the EDMC log for details." = "업데이트에 실패했습니다. 자세한 내용은 EDMC 로그를 확인하세요.";
 
 /* load.py: Error dialog title */
-"GalaxyGPS Error" = "GalaxyGPS 오류";
+"Side-Kick Error" = "Side-Kick 오류";
 
 /* load.py: Error message when plugin fails to initialize */
 "Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details." = "플러그인 초기화에 실패했습니다:{CR}{ERROR}{CR}{CR}자세한 내용은 EDMC 로그를 확인하세요.";
 
-/* GalaxyGPS.py: Button to view all fleet carriers */
+/* Side-Kick.py: Button to view all fleet carriers */
 "View All" = "모두 보기";
 
-/* GalaxyGPS.py: Button to open Inara website */
+/* Side-Kick.py: Button to open Inara website */
 "Inara" = "Inara";
 
-/* GalaxyGPS.py: Button to find tritium on Inara */
+/* Side-Kick.py: Button to find tritium on Inara */
 "Find Trit" = "삼중수소 찾기";
 
-/* GalaxyGPS.py: Button to import route from CSV file */
+/* Side-Kick.py: Button to import route from CSV file */
 "Import file" = "파일 가져오기";
 
-/* GalaxyGPS.py: Button to view current route */
+/* Side-Kick.py: Button to view current route */
 "View Route" = "경로 보기";
 
-/* GalaxyGPS.py: Button to show route plotting GUI */
+/* Side-Kick.py: Button to show route plotting GUI */
 "Plot route" = "경로 그리기";
 
-/* GalaxyGPS.py: Button to calculate/compute route */
+/* Side-Kick.py: Button to calculate/compute route */
 "Calculate" = "계산";
 
-/* GalaxyGPS.py: Button to cancel route plotting */
+/* Side-Kick.py: Button to cancel route plotting */
 "Cancel" = "취소";
 
-/* GalaxyGPS.py: Button to clear current route */
+/* Side-Kick.py: Button to clear current route */
 "Clear route" = "경로 지우기";
 
-/* GalaxyGPS.py: Button text during route calculation */
+/* Side-Kick.py: Button text during route calculation */
 "Computing..." = "계산 중...";
 
-/* GalaxyGPS.py: Label for fleet carrier selector */
+/* Side-Kick.py: Label for fleet carrier selector */
 "Fleet Carrier:" = "함대 항공모함:";
 
-/* GalaxyGPS.py: Label for fleet carrier system display */
+/* Side-Kick.py: Label for fleet carrier system display */
 "System:" = "시스템:";
 
-/* GalaxyGPS.py: Label for icy rings status */
+/* Side-Kick.py: Label for icy rings status */
 "Icy Rings" = "얼음 고리";
 
-/* GalaxyGPS.py: Label for pristine ring status */
+/* Side-Kick.py: Label for pristine ring status */
 "Pristine" = "원시 상태";
 
-/* GalaxyGPS.py: Label for fleet carrier balance */
+/* Side-Kick.py: Label for fleet carrier balance */
 "Balance:" = "잔액:";
 
-/* GalaxyGPS.py: Label for neutron star supercharge toggle */
+/* Side-Kick.py: Label for neutron star supercharge toggle */
 "Supercharge" = "슈퍼차지";
 
-/* GalaxyGPS.py: Placeholder text for source system input */
+/* Side-Kick.py: Placeholder text for source system input */
 "Source System" = "출발 시스템";
 
-/* GalaxyGPS.py: Placeholder text for destination system input */
+/* Side-Kick.py: Placeholder text for destination system input */
 "Destination System" = "목적지 시스템";
 
-/* GalaxyGPS.py: Placeholder text for jump range input */
+/* Side-Kick.py: Placeholder text for jump range input */
 "Range (LY)" = "범위 (LY)";
 
-/* GalaxyGPS.py: Label for efficiency slider */
+/* Side-Kick.py: Label for efficiency slider */
 "Efficiency (%)" = "효율 (%)";
 
-/* GalaxyGPS.py: Confirmation dialog for clearing route */
+/* Side-Kick.py: Confirmation dialog for clearing route */
 "Are you sure you want to clear the current route?" = "현재 경로를 지우시겠습니까?";
 
-/* GalaxyGPS.py: Warning when no fleet carrier selected */
+/* Side-Kick.py: Warning when no fleet carrier selected */
 "No Carrier Selected" = "항공모함이 선택되지 않음";
 
-/* GalaxyGPS.py: Message when no fleet carrier selected */
+/* Side-Kick.py: Message when no fleet carrier selected */
 "Please select a fleet carrier first." = "먼저 함대 항공모함을 선택하세요.";
 
-/* GalaxyGPS.py: Error dialog title */
+/* Side-Kick.py: Error dialog title */
 "Error" = "오류";
 
-/* GalaxyGPS.py: Error opening Inara website */
+/* Side-Kick.py: Error opening Inara website */
 "Failed to open Inara page." = "Inara 페이지를 열 수 없습니다.";
 
-/* GalaxyGPS.py: Warning when carrier system unknown */
+/* Side-Kick.py: Warning when carrier system unknown */
 "No System" = "시스템 없음";
 
-/* GalaxyGPS.py: Message when carrier system unknown */
+/* Side-Kick.py: Message when carrier system unknown */
 "Could not determine carrier's current system." = "항공모함의 현재 시스템을 확인할 수 없습니다.";
 
-/* GalaxyGPS.py: Error opening Inara tritium search */
+/* Side-Kick.py: Error opening Inara tritium search */
 "Failed to open Inara Tritium search." = "Inara 삼중수소 검색을 열 수 없습니다.";
 
-/* GalaxyGPS.py: Warning when no carrier data available */
+/* Side-Kick.py: Warning when no carrier data available */
 "No Carrier Data" = "항공모함 데이터 없음";
 
-/* GalaxyGPS.py: Message when no carrier data available */
+/* Side-Kick.py: Message when no carrier data available */
 "No fleet carrier data available." = "함대 항공모함 데이터를 사용할 수 없습니다.";
 
-/* GalaxyGPS.py: Warning when carrier system location unknown */
+/* Side-Kick.py: Warning when carrier system location unknown */
 "Could not determine carrier's current system location." = "항공모함의 현재 시스템 위치를 확인할 수 없습니다.";
 
-/* GalaxyGPS.py: Warning when no carrier selected */
+/* Side-Kick.py: Warning when no carrier selected */
 "No Carrier" = "항공모함 없음";
 
-/* GalaxyGPS.py: Message when no carrier selected */
+/* Side-Kick.py: Message when no carrier selected */
 "No fleet carrier selected." = "함대 항공모함이 선택되지 않았습니다.";
 
 /* windows.py: Window title for fleet carrier list */
@@ -159,22 +159,22 @@
 /* windows.py: Error opening ships details */
 "Failed to open ships details: {ERROR}" = "선박 세부 정보를 열 수 없습니다: {ERROR}";
 
-/* GalaxyGPS.py: Label prefix for next waypoint in route */
+/* Side-Kick.py: Label prefix for next waypoint in route */
 "Next waypoint: " = "다음 웨이포인트: ";
 
-/* GalaxyGPS.py: Label for estimated jumps remaining */
+/* Side-Kick.py: Label for estimated jumps remaining */
 "Estimated jumps left: " = "예상 남은 점프: ";
 
-/* GalaxyGPS.py: Label for bodies to scan at current system */
+/* Side-Kick.py: Label for bodies to scan at current system */
 "Bodies to scan at: " = "스캔할 천체: ";
 
-/* GalaxyGPS.py: Warning label when tritium restock needed */
+/* Side-Kick.py: Warning label when tritium restock needed */
 "Warning: Restock Tritium" = "경고: 삼중수소 보충";
 
-/* GalaxyGPS.py: Reminder label to refuel ship */
+/* Side-Kick.py: Reminder label to refuel ship */
 "Time to scoop some fuel" = "연료를 수집할 시간";
 
-/* GalaxyGPS.py: Label for next waypoint jumps count */
+/* Side-Kick.py: Label for next waypoint jumps count */
 "Next waypoint jumps" = "다음 웨이포인트까지 점프";
 
 /* windows.py: Window title for fleet carrier details */
@@ -183,19 +183,19 @@
 /* windows.py: Window title for route view */
 "Route View" = "경로 보기";
 
-/* GalaxyGPS.py: Message shown at start of route */
+/* Side-Kick.py: Message shown at start of route */
 "Start of the journey" = "여정의 시작";
 
-/* GalaxyGPS.py: Label for remaining jumps after current waypoint */
+/* Side-Kick.py: Label for remaining jumps after current waypoint */
 "Remaining jumps afterwards" = "이후 남은 점프";
 
-/* GalaxyGPS.py: Message shown when route is completed */
+/* Side-Kick.py: Message shown when route is completed */
 "Finished" = "완료";
 
-/* GalaxyGPS.py: Label for next jump distance in LY */
+/* Side-Kick.py: Label for next jump distance in LY */
 "Next jump LY" = "다음 점프 LY";
 
-/* GalaxyGPS.py: Label for distance remaining to destination */
+/* Side-Kick.py: Label for distance remaining to destination */
 "Distance Remaining" = "남은 거리";
 
 /* Fleet Carrier window headers */
@@ -238,22 +238,22 @@
 "Estimated Scan Value" = "예상 스캔 값";
 "Estimated Mapping Value" = "예상 매핑 값";
 
-/* GalaxyGPS.py: Label for fuel used in route */
+/* Side-Kick.py: Label for fuel used in route */
 "Fuel Used" = "사용한 연료";
 
-/* GalaxyGPS.py: Label for fuel remaining in route */
+/* Side-Kick.py: Label for fuel remaining in route */
 "Fuel Remaining" = "남은 연료";
 
-/* GalaxyGPS.py: Label for number of jumps to waypoint */
+/* Side-Kick.py: Label for number of jumps to waypoint */
 "Number of Jumps" = "점프 수";
 
-/* GalaxyGPS.py: Urgent warning to restock tritium */
+/* Side-Kick.py: Urgent warning to restock tritium */
 "Restock Tritium Now" = "지금 삼중수소 보충";
 
-/* GalaxyGPS.py: Warning when destination system is missing in route planner */
+/* Side-Kick.py: Warning when destination system is missing in route planner */
 "Please provide a destination system." = "목적지 시스템을 제공하세요.";
 
-/* GalaxyGPS.py: Error message when route plotting fails */
+/* Side-Kick.py: Error message when route plotting fails */
 "Error while trying to plot a route, please try again." = "경로를 그리는 중 오류가 발생했습니다. 다시 시도하세요.";
 
 /* message_dialog.py: Yes button in confirmation dialogs */
@@ -265,7 +265,7 @@
 /* message_dialog.py: OK button in dialogs */
 "OK" = "확인";
 
-/* message_dialog.py: Cancel button in dialogs - already defined in GalaxyGPS.py but also used here */
+/* message_dialog.py: Cancel button in dialogs - already defined in Side-Kick.py but also used here */
 /* "Cancel" = "취소"; */
 
 /* windows.py: Cargo Details window title */
