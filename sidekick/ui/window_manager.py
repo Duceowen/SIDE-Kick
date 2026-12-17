@@ -87,3 +87,26 @@ def restore_window_position(window, title, saved_positions, default_width, defau
         window.geometry(f'{default_width}x{default_height}')
     except Exception:
         pass
+
+
+def theme_colors(parent):
+    """(background, foreground) of the current EDMC theme, read from a themed label."""
+    try:
+        probe = tk.Label(parent)
+        theme.update(probe)
+        bg, fg = probe.cget('background'), probe.cget('foreground')
+        probe.destroy()
+        return bg, fg
+    except Exception:
+        return '#1e1e1e', 'orange'
+
+
+def blend_colors(widget, color_a, color_b, amount):
+    """Colour a fraction of the way from color_a to color_b."""
+    try:
+        ra, ga, ba = (c / 65535 for c in widget.winfo_rgb(color_a))
+        rb, gb, bb = (c / 65535 for c in widget.winfo_rgb(color_b))
+        mix = lambda a, b: a + (b - a) * amount
+        return '#%02x%02x%02x' % (int(mix(ra, rb) * 255), int(mix(ga, gb) * 255), int(mix(ba, bb) * 255))
+    except Exception:
+        return color_a

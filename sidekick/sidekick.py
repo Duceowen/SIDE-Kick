@@ -34,7 +34,7 @@ from .updater import SpanshUpdater
 from .ui_helpers import ThemeSafeCanvas, ThemedCombobox
 from .windows import show_route_window, refresh_route_window_if_open
 from .ui.message_dialog import showinfo, showwarning, showerror, askyesno
-from .ui.window_manager import create_themed_window
+from .ui.window_manager import create_themed_window, theme_colors as _theme_colors, blend_colors as _blend
 
 # We need a name of plugin dir, not Side-Kick.py dir
 plugin_name = os.path.basename(os.path.dirname(os.path.dirname(__file__)))
@@ -42,30 +42,15 @@ logger = logging.getLogger(f'{appname}.{plugin_name}')
 
 # EDMC config keys for the plugin settings tab (load.py). Values are used as defaults for the plotter controls.
 NEUTRON_RANGE_KEY = 'sidekick_neutron_range'
-ROUTE_TYPE_KEY = 'sidekick_route_type'            # 'standard', 'neutron' or 'exact'
 EFFICIENCY_KEY = 'sidekick_efficiency'            # 1-100
 OVERCHARGE_KEY = 'sidekick_overcharge'            # bool: Overcharge supercharge (x6)
 ALREADY_SUPERCHARGED_KEY = 'sidekick_already_supercharged'          # bool (Exact)
 REFUEL_EVERY_SCOOPABLE_KEY = 'sidekick_refuel_every_scoopable'      # bool (Exact)
 
 
-def settings_route_labels():
-    return {
-        'standard': plugin_tl("Standard (Spansh)"),
-        'neutron': plugin_tl("Neutron Plotter"),
-        'exact': plugin_tl("Exact Plotter"),
-    }
-
-
 def make_settings_vars():
     """Tk variables for the plugin settings, loaded from the saved EDMC config."""
-    labels = settings_route_labels()
-    route_key = config.get_str(ROUTE_TYPE_KEY, default='standard')
-    if route_key not in labels:
-        route_key = 'standard'
     return {
-        'route_labels': labels,
-        'route': tk.StringVar(value=labels[route_key]),
         'efficiency': tk.StringVar(value=config.get_str(EFFICIENCY_KEY, default='60') or '60'),
         'range': tk.StringVar(value=config.get_str(NEUTRON_RANGE_KEY, default='') or ''),
         'overcharge': tk.BooleanVar(value=config.get_bool(OVERCHARGE_KEY, default=False)),
@@ -77,9 +62,6 @@ def make_settings_vars():
 def save_settings_vars(values):
     """Save the settings to the EDMC config. Returns messages for values that were rejected (previous kept)."""
     problems = []
-
-    route_key = next((key for key, label in values['route_labels'].items() if label == values['route'].get()), 'standard')
-    config.set(ROUTE_TYPE_KEY, route_key)
 
     try:
         efficiency = int(float(values['efficiency'].get().strip()))
@@ -113,13 +95,7 @@ def save_settings_vars(values):
 
 def _theme_widget_tree(root):
     """Colour every widget under root with the EDMC theme colours (theme.update does not reach children)."""
-    try:
-        probe = tk.Label(root)
-        theme.update(probe)
-        bg, fg = probe.cget('background'), probe.cget('foreground')
-        probe.destroy()
-    except Exception:
-        bg, fg = '#1e1e1e', 'orange'
+    bg, fg = _theme_colors(root)
 
     def _walk(widget):
         yield widget
@@ -132,11 +108,17 @@ def _theme_widget_tree(root):
                 theme.update(widget)
                 widget.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg,
                                  selectcolor=bg, highlightthickness=0)
+            elif isinstance(widget, (PlaceHolder, AutoCompleter)):
+                # Keep their own text/placeholder colours; only the background follows the theme
+                widget.configure(bg=bg, insertbackground=fg, highlightthickness=0)
             elif isinstance(widget, tk.Entry):
                 widget.configure(bg=bg, fg=fg, insertbackground=fg, highlightthickness=0)
             elif isinstance(widget, tk.OptionMenu):
                 widget.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg, highlightthickness=0)
                 widget.nametowidget(widget['menu']).configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg)
+            elif isinstance(widget, tk.Scale):
+                widget.configure(bg=_blend(root, bg, fg, 0.6), fg=fg, troughcolor=_blend(root, bg, fg, 0.25),
+                                 activebackground=fg, highlightthickness=0, bd=0)
             elif isinstance(widget, tk.Button):
                 theme.update(widget)
             elif isinstance(widget, tk.Frame):
@@ -328,9 +310,6 @@ class SideKick():
             self.efficiency_slider.set(max(1, min(100, int(float(config.get_str(EFFICIENCY_KEY, default='60') or 60)))))
         except (TypeError, ValueError):
             self.efficiency_slider.set(60)
-        route = config.get_str(ROUTE_TYPE_KEY, default='standard')
-        self.exact_var.set(route == 'exact')
-        self.neutron_plotter_var.set(route == 'neutron')
         self.supercharge_overcharge.set(config.get_bool(OVERCHARGE_KEY, default=False))
         self.exact_option_vars['is_supercharged'].set(config.get_bool(ALREADY_SUPERCHARGED_KEY, default=False))
         self.exact_option_vars['refuel_every_scoopable'].set(config.get_bool(REFUEL_EVERY_SCOOPABLE_KEY, default=False))
@@ -364,28 +343,25 @@ class SideKick():
 
         # LANG: Options window section heading for route plotting
         tk.Label(frame, text=plugin_tl("Plotting"), font=('Arial', 10, 'bold')).grid(row=0, columnspan=2, sticky=tk.W, pady=(0, 4))
-        # LANG: Options window label for the routing type used when you press Plot
-        tk.Label(frame, text=plugin_tl("Routing type")).grid(row=1, column=0, sticky=tk.W, pady=2)
-        tk.OptionMenu(frame, values['route'], values['route'].get(), *values['route_labels'].values()).grid(row=1, column=1, sticky=tk.W, pady=2)
         # LANG: Options window label for the Spansh route efficiency (percent)
-        tk.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=2, column=0, sticky=tk.W, pady=2)
-        tk.Entry(frame, textvariable=values['efficiency'], width=8).grid(row=2, column=1, sticky=tk.W, pady=2)
+        tk.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=1, column=0, sticky=tk.W, pady=2)
+        tk.Entry(frame, textvariable=values['efficiency'], width=8).grid(row=1, column=1, sticky=tk.W, pady=2)
         # LANG: Options window label for the jump range used by the Neutron Plotter
-        tk.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=3, column=0, sticky=tk.W, pady=2)
-        tk.Entry(frame, textvariable=values['range'], width=12).grid(row=3, column=1, sticky=tk.W, pady=2)
+        tk.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=2, column=0, sticky=tk.W, pady=2)
+        tk.Entry(frame, textvariable=values['range'], width=12).grid(row=2, column=1, sticky=tk.W, pady=2)
         # LANG: Explains the jump range setting
         tk.Label(frame, text=plugin_tl("Used when the Range box in Options is empty. Leave blank to use the jump range from your ship loadout."),
-                 wraplength=380, justify=tk.LEFT).grid(row=4, columnspan=2, sticky=tk.W, pady=(0, 4))
+                 wraplength=380, justify=tk.LEFT).grid(row=3, columnspan=2, sticky=tk.W, pady=(0, 4))
         # LANG: Options window checkbox for the Overcharge supercharge multiplier
-        tk.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=values['overcharge'], anchor=tk.W).grid(row=5, columnspan=2, sticky=tk.W, pady=2)
+        tk.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=values['overcharge'], anchor=tk.W).grid(row=4, columnspan=2, sticky=tk.W, pady=2)
 
-        ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=6, columnspan=2, sticky=tk.EW, pady=8)
+        ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=5, columnspan=2, sticky=tk.EW, pady=8)
         # LANG: Options window section heading for Exact Plotter options
-        tk.Label(frame, text=plugin_tl("Exact Plotter"), font=('Arial', 10, 'bold')).grid(row=7, columnspan=2, sticky=tk.W, pady=(0, 4))
+        tk.Label(frame, text=plugin_tl("Exact Plotter"), font=('Arial', 10, 'bold')).grid(row=6, columnspan=2, sticky=tk.W, pady=(0, 4))
         # LANG: Options window checkbox, Exact Plotter option
-        tk.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=values['already_supercharged'], anchor=tk.W).grid(row=8, columnspan=2, sticky=tk.W, pady=2)
+        tk.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=values['already_supercharged'], anchor=tk.W).grid(row=7, columnspan=2, sticky=tk.W, pady=2)
         # LANG: Options window checkbox, Exact Plotter option
-        tk.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=values['refuel_every_scoopable'], anchor=tk.W).grid(row=9, columnspan=2, sticky=tk.W, pady=2)
+        tk.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=values['refuel_every_scoopable'], anchor=tk.W).grid(row=8, columnspan=2, sticky=tk.W, pady=2)
 
         def _save():
             problems = save_settings_vars(values)
@@ -397,7 +373,7 @@ class SideKick():
             _close()
 
         buttons = tk.Frame(frame)
-        buttons.grid(row=10, columnspan=2, sticky=tk.E, pady=(12, 0))
+        buttons.grid(row=9, columnspan=2, sticky=tk.E, pady=(12, 0))
         # LANG: Options window button that saves the settings
         tk.Button(buttons, text=plugin_tl("Save"), width=10, command=_save).pack(side=tk.LEFT, padx=(0, 6))
         # LANG: Options window button that closes without saving
@@ -411,15 +387,8 @@ class SideKick():
     def set_loadout(self, entry):
         """Store the latest Loadout journal event (called from load.py)."""
         if isinstance(entry, dict) and entry.get('event') == 'Loadout':
+            # The loadout is only used as a fallback range when plotting; it never overwrites the Range box
             self.current_loadout = entry
-            try:
-                mjr = entry.get('MaxJumpRange')
-                if self._saved_neutron_range() > 0:
-                    self.apply_neutron_range_setting()
-                elif mjr is not None and float(mjr) > 0 and hasattr(self, 'range_entry'):
-                    self.range_entry.set_text(f"{float(mjr):.2f}", placeholder_style=False)
-            except Exception:
-                pass
 
     def get_fuel_stop_systems(self):
         """Lowercase names of the fuel stops on the active route. Empty when no route is loaded."""
@@ -492,13 +461,12 @@ class SideKick():
         return None
 
     def check_route_complete(self, system_name):
-        """Clear the route once the CMDR arrives at its final system."""
+        """True once the CMDR is at the final system. The route is kept until the user clears it."""
         if not self.route or not system_name:
             return False
         last = self._get_system_name_at_index(len(self.route) - 1)
         if last and last.lower() == system_name.lower() and self.offset >= len(self.route) - 1:
-            logger.info(f"Reached end of route at {last}, clearing route")
-            self.clear_route(show_dialog=False)
+            logger.info(f"Reached end of route at {last}")
             return True
         return False
 
@@ -557,7 +525,7 @@ class SideKick():
             except Exception:
                 bg = None
         row = tk.Frame(parent, bg=bg, highlightthickness=0, bd=0) if bg else tk.Frame(parent, highlightthickness=0, bd=0)
-        glyph = tk.Label(row, text='', fg='orange', font=('Segoe UI Symbol', 14), bg=bg, highlightthickness=0, bd=0)
+        glyph = tk.Label(row, text='', fg=_theme_colors(row)[1], font=('Segoe UI Symbol', 14), bg=bg, highlightthickness=0, bd=0)
         label = tk.Label(row, text=text, wraplength=wrap, justify=tk.LEFT, anchor=tk.W, bg=bg, highlightthickness=0, bd=0)
         glyph.grid(row=0, column=0, padx=(2, 4))
         label.grid(row=0, column=1, sticky=tk.W)
@@ -822,7 +790,7 @@ class SideKick():
             self.from_label.pack(side=tk.LEFT, padx=(4, 0))
             self.from_frame_widget = from_frame
             # LANG: Placeholder text for destination system input
-            self.dest_ac = AutoCompleter(self.frame, plugin_tl("Destination System"), width=30)
+            self.dest_ac = AutoCompleter(self.frame, plugin_tl("Destination"), width=30)
             
             # Plotter mode buttons
             self.exact_btn = tk.Button(self.frame, text="Exact Plotter", command=self._toggle_exact_btn)
@@ -836,12 +804,12 @@ class SideKick():
             self.options_frame = tk.Frame(self.frame, bg=self.frame.cget('bg'))
             
             # Efficiency slider inside options (fixed default 60)
-            self.efficiency_slider = tk.Scale(self.options_frame, from_=1, to=100, orient=tk.HORIZONTAL, label=plugin_tl("Efficiency (%)"), foreground="orange", sliderrelief=tk.FLAT, bd=0, highlightthickness=0, troughcolor="red")
+            self.efficiency_slider = tk.Scale(self.options_frame, from_=1, to=100, orient=tk.HORIZONTAL, label=plugin_tl("Efficiency (%)"), sliderrelief=tk.FLAT, bd=0, highlightthickness=0)
             self.efficiency_slider.set(60)
             
             # Range + supercharge for non-exact (inside options)
             range_supercharge_container = tk.Frame(self.options_frame, bg=self.options_frame.cget('bg'))
-            range_placeholder = plugin_tl("Range (LY)")
+            range_placeholder = plugin_tl("Jump range (LY)")
             range_width = max(8, len(range_placeholder) + 2)
             self.range_entry = PlaceHolder(range_supercharge_container, range_placeholder, width=range_width)
             self.range_entry.pack(side=tk.LEFT, padx=(0, 10))
@@ -857,7 +825,7 @@ class SideKick():
             )
             self.supercharge_toggle_canvas.pack(side=tk.LEFT, padx=(0, 8))
             self.supercharge_toggle_canvas.bind("<Button-1>", self._toggle_supercharge)
-            self.supercharge_label = tk.Label(supercharge_frame, text=plugin_tl("Supercharge"), foreground="orange", bg=frame_bg_opt, cursor="hand2")
+            self.supercharge_label = tk.Label(supercharge_frame, text=plugin_tl("Supercharge"), bg=frame_bg_opt, cursor="hand2")
             self.supercharge_label.pack(side=tk.LEFT)
             self.supercharge_label.bind("<Button-1>", self._toggle_supercharge)
             supercharge_frame.pack(side=tk.LEFT)
@@ -879,58 +847,59 @@ class SideKick():
             
             # Create container for basic controls first
             self.basic_controls_container = tk.Frame(self.frame)
-            self.csv_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Import"), command=self.plot_file)
-            self.view_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Route"), command=self.show_route_window)
-            self.plot_gui_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Plot"), command=lambda: self.show_plot_gui(True))
+            self.csv_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Import CSV"), command=self.plot_file)
+            self.view_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("View route"), command=self.show_route_window)
+            self.plot_gui_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Plot route"), command=lambda: self.show_plot_gui(True))
             self.plotting_controls_container = tk.Frame(self.frame)
-            self.options_btn = tk.Button(self.plotting_controls_container, text="Options ▸", command=self._toggle_options_frame)
-            self.plot_route_btn = tk.Button(self.plotting_controls_container, text=plugin_tl("Calculate"), command=self.plot_route)
+            self.options_btn = tk.Button(self.plotting_controls_container, text="Plot options ▸", command=self._toggle_options_frame)
+            self.plot_route_btn = tk.Button(self.plotting_controls_container, text=plugin_tl("Calculate route"), command=self.plot_route)
             self.cancel_plot = tk.Button(self.plotting_controls_container, text=plugin_tl("Cancel"), command=lambda: self.show_plot_gui(False))
-            self.clear_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Clear"), command=self.clear_route)
+            self.clear_route_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Clear route"), command=self.clear_route)
             self.settings_btn = tk.Button(self.basic_controls_container, text=plugin_tl("Options"), command=self.open_settings_window)
 
             row = 0
-            self._wp_frame.grid(row=row, column=0, columnspan=4, pady=0)
+            self._wp_frame.grid(row=row, column=0, columnspan=2, pady=(0, 4))
             row += 1
-            self.dist_prev_lbl.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.dist_prev_lbl.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
             self.dist_prev_lbl.grid_remove()
             row += 1
-            self.dist_remaining_lbl.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.dist_remaining_lbl.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
             self.dist_remaining_lbl.grid_remove()
             row += 1
-            self.dist_next_lbl.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.dist_next_lbl.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
             self.dist_next_lbl.grid_remove()
             row += 1
-            self.fuel_labels_frame.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.jumpcounttxt_lbl.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
+            self.jumpcounttxt_lbl.grid_remove()
+            row += 1
+            self.fuel_labels_frame.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
             self.fuel_labels_frame.grid_remove()
             row += 1
-            self.from_frame_widget.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.from_frame_widget.grid(row=row, column=0, columnspan=2, padx=4, pady=(6, 0), sticky=tk.W)
             row += 1
-            self.dest_ac.grid(row=row, columnspan=4, padx=4, pady=0, sticky='w')
-            row += 2
-            self.exact_btn.grid(row=row, column=0, padx=(2,0), pady=0, sticky='w')
-            self.neutron_btn.grid(row=row, column=1, padx=(0,2), pady=0, sticky='w')
+            self.dest_ac.grid(row=row, column=0, columnspan=2, padx=4, pady=(2, 6), sticky=tk.EW)
             row += 1
-            self.options_frame.grid(row=row, column=0, columnspan=4, padx=2, pady=0, sticky=tk.W)
+            self.exact_btn.grid(row=row, column=0, padx=(4, 2), pady=(0, 4), sticky=tk.EW)
+            self.neutron_btn.grid(row=row, column=1, padx=(2, 4), pady=(0, 4), sticky=tk.EW)
+            row += 1
+            self.options_frame.grid(row=row, column=0, columnspan=2, padx=4, pady=0, sticky=tk.EW)
             self.options_frame.grid_remove()
             row += 1
-            self.frame.grid_columnconfigure(0, weight=0)
-            
-            self.csv_route_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.view_route_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.plot_gui_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.clear_route_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.settings_btn.pack(side=tk.LEFT)
-            self.basic_controls_container.grid(row=row, column=0, padx=2, pady=0, sticky=tk.W)
-            self.options_btn.pack(side=tk.LEFT, padx=(0, 6))
-            self.plot_route_btn.pack(side=tk.LEFT, padx=(0, 2))
-            self.cancel_plot.pack(side=tk.LEFT)
-            self.plotting_controls_container.grid(row=row, column=0, padx=2, pady=0, sticky=tk.W)
+            self.basic_controls_container.grid(row=row, column=0, columnspan=2, padx=4, pady=(0, 4), sticky=tk.EW)
+            self.plotting_controls_container.grid(row=row, column=0, columnspan=2, padx=4, pady=(0, 4), sticky=tk.EW)
             self.plotting_controls_container.grid_remove()
             row += 1
-            self.error_lbl.grid(row=row, columnspan=4, padx=2, pady=0)
+            self.error_lbl.grid(row=row, column=0, columnspan=2, padx=4, pady=0)
             self.error_lbl.grid_remove()
             row += 1
+            self.frame.grid_columnconfigure(0, weight=1, uniform='main')
+            self.frame.grid_columnconfigure(1, weight=1, uniform='main')
+
+            for button in (self.csv_route_btn, self.view_route_btn, self.plot_gui_btn, self.clear_route_btn, self.settings_btn):
+                button.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
+            self.options_btn.pack(side=tk.LEFT, padx=(0, 4))
+            self.cancel_plot.pack(side=tk.RIGHT, padx=(4, 0))
+            self.plot_route_btn.pack(side=tk.RIGHT, fill=tk.X, expand=True)
 
             # Check if we're having a valid range on the fly
             self.range_entry.var.trace('w', self.check_range)
@@ -943,7 +912,7 @@ class SideKick():
             self._gui_initialized = True
             
             # Apply EDMC theme to the main frame and all widgets
-            theme.update(self.frame)
+            _theme_widget_tree(self.frame)
             self._restyle_toggles()
             try:
                 self.frame.after(300, self._restyle_toggles)
@@ -1048,10 +1017,19 @@ class SideKick():
                 # Last resort - return None and let EDMC handle it
                 return None
     
+    def apply_theme(self):
+        """Re-apply the EDMC theme to the main panel (called when EDMC settings change)."""
+        if not getattr(self, 'frame', None):
+            return
+        _theme_widget_tree(self.frame)
+        self._restyle_toggles()
+        self._update_plotter_button_styles()
+        self._draw_supercharge_toggle()
+
     def _update_combobox_theme(self):
         try:
             if hasattr(self, 'supercharge_label'):
-                self.supercharge_label.config(foreground="orange")
+                self.supercharge_label.config(foreground=_theme_colors(self.supercharge_label)[1])
             if hasattr(self, 'dest_ac'):
                 self.dest_ac.set_default_style()
             self._restyle_toggles()
@@ -1072,17 +1050,17 @@ class SideKick():
             if hasattr(self, 'find_trit_btn'):
                 self.find_trit_btn.config(text=plugin_tl("Find Trit"))
             if hasattr(self, 'csv_route_btn'):
-                self.csv_route_btn.config(text=plugin_tl("Import"))
+                self.csv_route_btn.config(text=plugin_tl("Import CSV"))
             if hasattr(self, 'view_route_btn'):
-                self.view_route_btn.config(text=plugin_tl("Route"))
+                self.view_route_btn.config(text=plugin_tl("View route"))
             if hasattr(self, 'plot_gui_btn'):
-                self.plot_gui_btn.config(text=plugin_tl("Plot"))
+                self.plot_gui_btn.config(text=plugin_tl("Plot route"))
             if hasattr(self, 'plot_route_btn'):
-                self.plot_route_btn.config(text=plugin_tl("Calculate"))
+                self.plot_route_btn.config(text=plugin_tl("Calculate route"))
             if hasattr(self, 'cancel_plot'):
                 self.cancel_plot.config(text=plugin_tl("Cancel"))
             if hasattr(self, 'clear_route_btn'):
-                self.clear_route_btn.config(text=plugin_tl("Clear"))
+                self.clear_route_btn.config(text=plugin_tl("Clear route"))
             if hasattr(self, 'settings_btn'):
                 self.settings_btn.config(text=plugin_tl("Options"))
             
@@ -1091,13 +1069,13 @@ class SideKick():
             if hasattr(self, 'efficiency_slider'):
                 self.efficiency_slider.config(label=plugin_tl("Efficiency (%)"))
             if hasattr(self, 'dest_ac'):
-                new_dest_placeholder = plugin_tl("Destination System")
+                new_dest_placeholder = plugin_tl("Destination")
                 old_placeholder = self.dest_ac.placeholder
                 self.dest_ac.placeholder = new_dest_placeholder
                 if self.dest_ac.get() == old_placeholder:
                     self.dest_ac.put_placeholder()
             if hasattr(self, 'range_entry'):
-                new_range_placeholder = plugin_tl("Range (LY)")
+                new_range_placeholder = plugin_tl("Jump range (LY)")
                 old_placeholder = self.range_entry.placeholder
                 self.range_entry.placeholder = new_range_placeholder
                 if self.range_entry.get() == old_placeholder:
@@ -1134,21 +1112,22 @@ class SideKick():
                 bg_color = self.supercharge_toggle_canvas.cget('bg')
             except:
                 bg_color = "white"
+            accent = _theme_colors(self.supercharge_toggle_canvas)[1]
             
             # Draw outer circle (always visible) - larger size (20x20 circle in 24x24 canvas)
             self.supercharge_toggle_canvas.create_oval(
                 2, 2, 22, 22,
-                outline="orange",
+                outline=accent,
                 width=2,
-                fill=bg_color if not is_checked else "orange"
+                fill=bg_color if not is_checked else accent
             )
             
             # If checked, draw inner filled circle
             if is_checked:
                 self.supercharge_toggle_canvas.create_oval(
                     7, 7, 17, 17,
-                    outline="orange",
-                    fill="orange",
+                    outline=accent,
+                    fill=accent,
                     width=1
                 )
         except Exception:
@@ -1178,28 +1157,28 @@ class SideKick():
         try:
             if getattr(self, 'exact_var', None) and self.exact_var.get():
                 if hasattr(self, 'exact_btn'):
-                    self.exact_btn.config(text="✓ Exact Plotter", relief='sunken')
+                    self.exact_btn.config(text="● Exact Plotter", relief='sunken')
             else:
                 if hasattr(self, 'exact_btn'):
-                    self.exact_btn.config(text="Exact Plotter", relief='raised')
+                    self.exact_btn.config(text="○ Exact Plotter", relief='raised')
             if getattr(self, 'neutron_plotter_var', None) and self.neutron_plotter_var.get():
                 if hasattr(self, 'neutron_btn'):
-                    self.neutron_btn.config(text="✓ Neutron Plotter", relief='sunken')
+                    self.neutron_btn.config(text="● Neutron Plotter", relief='sunken')
             else:
                 if hasattr(self, 'neutron_btn'):
-                    self.neutron_btn.config(text="Neutron Plotter", relief='raised')
+                    self.neutron_btn.config(text="○ Neutron Plotter", relief='raised')
         except Exception:
             pass
 
     def _set_options_expanded(self, expanded):
         if expanded:
             self.options_frame.grid()
-            self.options_btn.config(text="Options ▾")
+            self.options_btn.config(text="Plot options ▾")
             self.options_expanded.set(True)
             self._sync_exact_mode()
         else:
             self.options_frame.grid_remove()
-            self.options_btn.config(text="Options ▸")
+            self.options_btn.config(text="Plot options ▸")
             self.options_expanded.set(False)
 
     def _toggle_options_frame(self):
@@ -1378,7 +1357,8 @@ class SideKick():
         if hasattr(self, '_wp_frame'):
             route_widgets.append(self._wp_frame)
         route_widgets.extend([
-            self.dist_prev_lbl, self.dist_next_lbl, self.fuel_labels_frame, self.dist_remaining_lbl
+            self.dist_prev_lbl, self.dist_next_lbl, self.fuel_labels_frame, self.dist_remaining_lbl,
+            self.jumpcounttxt_lbl
         ])
         
         plotting_widgets = []
@@ -1453,6 +1433,7 @@ class SideKick():
                     pass
             self.dist_prev_lbl["text"] = self.dist_prev
             self.dist_remaining_lbl["text"] = self.dist_remaining
+            self.jumpcounttxt_lbl["text"] = self.jumpcountlbl_txt + str(self.jumps_left)
             if self.neutron:
                 self.dist_next_lbl.grid_remove()
             else:
@@ -1541,13 +1522,13 @@ class SideKick():
                 self.range_entry.config(state=tk.NORMAL)
                 self.range_entry.update_idletasks()
             if hasattr(self, 'plot_route_btn'):
-                self.plot_route_btn.config(state=tk.NORMAL, text=plugin_tl("Calculate"))
+                self.plot_route_btn.config(state=tk.NORMAL, text=plugin_tl("Calculate route"))
                 self.plot_route_btn.update_idletasks()
             if hasattr(self, 'cancel_plot'):
                 self.cancel_plot.config(state=tk.NORMAL)
                 self.cancel_plot.update_idletasks()
             if hasattr(self, 'plot_gui_btn'):
-                self.plot_gui_btn.config(state=tk.NORMAL, text=plugin_tl("Plot"))
+                self.plot_gui_btn.config(state=tk.NORMAL, text=plugin_tl("Plot route"))
                 self.plot_gui_btn.update_idletasks()
             if hasattr(self, 'supercharge_toggle_canvas'):
                 self.supercharge_toggle_canvas.bind("<Button-1>", self._toggle_supercharge)
@@ -1621,7 +1602,6 @@ class SideKick():
                     self.next_stop = self.route[self.offset][0]
                     self.update_bodies_text()
                     self.compute_distances()
-                    self.copy_waypoint()
                     
                     # Explicitly update GUI to show route navigation
                     self.update_gui()
@@ -1660,7 +1640,6 @@ class SideKick():
                     self.next_stop = self.route[self.offset][0]
                     self.update_bodies_text()
                     self.compute_distances()
-                    self.copy_waypoint()
                     self.update_gui()
 
         except IOError:
@@ -2663,7 +2642,6 @@ class SideKick():
                         self.pleaserefuel = self.route[self.offset][1] == "Yes" if self.route and len(self.route[self.offset]) > 1 else False
                     self.update_bodies_text()
                     self.compute_distances()
-                    self.copy_waypoint()
                     self.update_gui()
                     # Check fleet carrier restock warning
                     if self.fleetcarrier and hasattr(self, 'check_fleet_carrier_restock_warning'):
@@ -3261,6 +3239,7 @@ class SideKick():
                 if len(route_rows) == 0:
                     put_error("Failed to process route data. Please try again.")
                     return
+                logger.info(f"Spansh route: {len(route_rows)} waypoints, {jumps_left} jumps")
 
                 self._route_queue.put({
                     'ok': True,
@@ -3338,10 +3317,6 @@ class SideKick():
             )
             self.next_stop = self.route[self.offset][0] if self.route else ""
             self.compute_distances()
-            try:
-                self.copy_waypoint()
-            except Exception:
-                pass
             self.update_gui()
             try:
                 self.refresh_route_window_if_open()
@@ -3427,6 +3402,11 @@ class SideKick():
                     self.show_error("Jump range unavailable. Open Options to set Range (LY), or use Exact/Neutron Plotter (uses your loadout).")
                     return
 
+            logger.info(
+                f"Plot request: exact={self.exact_var.get()} neutron={self.neutron_plotter_var.get()} "
+                f"from={source} to={dest} range={range_ly} efficiency={efficiency} "
+                f"supercharge_multiplier={supercharge_multiplier}"
+            )
             self.enable_plot_gui(False)
             try:
                 self.show_error("Calculating route... please wait")

@@ -4,6 +4,28 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.0.1
+
+### Changed
+
+- **Routing type removed** from the settings tab and the Options window. Pick the plotter with the **Exact Plotter** and **Neutron Plotter** buttons. Both start off each time the plugin loads.
+- **Main panel tidied**: buttons are evenly sized in two columns, the plotter buttons use the same ● / ○ indicators as the other toggles, and the labels are clearer: Import CSV, View route, Plot route, Clear route, Calculate route, Jump range (LY), Plot options.
+- **Colours follow the EDMC theme** throughout: the main panel, the Options window, the slider and the route table. Hard-coded orange, red and black have been removed.
+- **Route view** uses the theme colours, with a clearer highlight for the current waypoint.
+- **Estimated jumps left** is shown in the route view. It was created in 2.0.0 but never displayed.
+
+### Fixed
+
+- The clipboard is no longer overwritten when EDMC starts, after importing a CSV, or after plotting a route. The next waypoint is still copied when you move along the route.
+- A Loadout event no longer overwrites the Jump range box. The loadout range is only used when the box is empty.
+- The route is no longer cleared automatically when you reach the final system. It is marked finished, and you clear it yourself.
+
+### Notes
+
+- Translations for the renamed labels fall back to English until they are updated.
+
+---
+
 ## 2.0.0
 
 Side-Kick replaces the GalaxyGPS name. Entries below 2.0.0 keep their original GalaxyGPS wording.

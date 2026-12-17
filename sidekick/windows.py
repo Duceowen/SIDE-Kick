@@ -18,7 +18,7 @@ from ttkHyperlinkLabel import HyperlinkLabel  # type: ignore
 from sidekick import _plugin_tl as plugin_tl  # type: ignore
 
 from .ui_helpers import ThemeSafeCanvas
-from .ui.window_manager import create_themed_window, restore_window_position
+from .ui.window_manager import create_themed_window, restore_window_position, theme_colors, blend_colors
 from .ui.widget_styler import style_scrollbars
 from .ui.message_dialog import showinfo, showwarning, showerror
 
@@ -1781,26 +1781,10 @@ def show_route_window(plugin, skip_refresh_check=False):
             screen_width = 1600
         window_width = min(total_column_width, screen_width - 20)
         window_width = max(window_width, 800)
-        # Treeview table (Route View)
-        _is_dark_theme = False
-        try:
-            from config import config
-            _ct = config.get_int('theme')
-            _is_dark_theme = _ct in (1, 2)
-        except Exception:
-            try:
-                _tn = str(getattr(theme, 'current', '') or '').lower()
-                _is_dark_theme = any(k in _tn for k in ('dark', 'black', 'night', 'transparent'))
-            except Exception:
-                _is_dark_theme = False
-        if _is_dark_theme:
-            _tv_bg, _tv_fg = '#2b2b2b', '#e6e6e6'
-            _tv_sel_bg, _tv_sel_fg = '#404040', '#ffffff'
-            _tv_cur_bg, _tv_cur_fg = '#4a4a2a', '#ffffff'
-        else:
-            _tv_bg, _tv_fg = '#ffffff', '#000000'
-            _tv_sel_bg, _tv_sel_fg = '#0078d7', '#ffffff'
-            _tv_cur_bg, _tv_cur_fg = '#fff9c4', '#000000'
+        # Treeview table (Route View): colours come from the EDMC theme
+        _tv_bg, _tv_fg = theme_colors(route_window)
+        _tv_sel_bg, _tv_sel_fg = blend_colors(route_window, _tv_bg, _tv_fg, 0.25), _tv_fg
+        _tv_cur_bg, _tv_cur_fg = blend_colors(route_window, _tv_bg, _tv_fg, 0.35), _tv_fg
         try:
             route_window.configure(bg=_tv_bg)
         except Exception:
@@ -1835,6 +1819,10 @@ def show_route_window(plugin, skip_refresh_check=False):
             style = ttk.Style()
             style.configure('Route.Treeview', background=_tv_bg, foreground=_tv_fg, fieldbackground=_tv_bg)
             style.map('Route.Treeview', background=[('selected', _tv_sel_bg)], foreground=[('selected', _tv_sel_fg)])
+            _tv_head_bg = blend_colors(route_window, _tv_bg, _tv_fg, 0.12)
+            style.configure('Route.Treeview.Heading', background=_tv_head_bg, foreground=_tv_fg, relief='flat')
+            style.map('Route.Treeview.Heading', background=[('active', _tv_sel_bg)])
+            tree.configure(style='Route.Treeview')
             tree.configure(style='Route.Treeview')
             # Style scrollbars to match theme (avoid green default)
             style.configure('Route.Vertical.TScrollbar', background=_tv_bg, troughcolor=_tv_bg, bordercolor=_tv_bg, arrowcolor=_tv_fg)

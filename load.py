@@ -297,8 +297,6 @@ def plugin_prefs(parent, cmdr, is_beta):
     PADX, PADY = 5, 2
 
     _prefs_vars = make_settings_vars()
-    route_labels = _prefs_vars['route_labels']
-    route_label = _prefs_vars['route'].get()
 
     frame = nb.Frame(parent)
     frame.columnconfigure(1, weight=1)
@@ -307,28 +305,25 @@ def plugin_prefs(parent, cmdr, is_beta):
 
     # LANG: Settings tab section heading for route plotting
     nb.Label(frame, text=plugin_tl("Plotting")).grid(row=1, columnspan=2, padx=2*PADX, pady=(PADX, 0), sticky=tk.W)
-    # LANG: Settings label for the routing type used when you press Plot
-    nb.Label(frame, text=plugin_tl("Routing type")).grid(row=2, padx=2*PADX, sticky=tk.W)
-    nb.OptionMenu(frame, _prefs_vars['route'], route_label, *route_labels.values()).grid(row=2, column=1, padx=PADX, pady=PADY, sticky=tk.W)
     # LANG: Settings label for the Spansh route efficiency (percent)
-    nb.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=3, padx=2*PADX, sticky=tk.W)
-    nb.EntryMenu(frame, textvariable=_prefs_vars['efficiency'], width=8).grid(row=3, column=1, padx=PADX, pady=PADY, sticky=tk.W)
+    nb.Label(frame, text=plugin_tl("Efficiency (%)")).grid(row=2, padx=2*PADX, sticky=tk.W)
+    nb.EntryMenu(frame, textvariable=_prefs_vars['efficiency'], width=8).grid(row=2, column=1, padx=PADX, pady=PADY, sticky=tk.W)
     # LANG: Settings label for the jump range used by the Neutron Plotter
-    nb.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=4, padx=2*PADX, sticky=tk.W)
-    nb.EntryMenu(frame, textvariable=_prefs_vars['range'], width=12).grid(row=4, column=1, padx=PADX, pady=PADY, sticky=tk.W)
+    nb.Label(frame, text=plugin_tl("Jump range (LY)")).grid(row=3, padx=2*PADX, sticky=tk.W)
+    nb.EntryMenu(frame, textvariable=_prefs_vars['range'], width=12).grid(row=3, column=1, padx=PADX, pady=PADY, sticky=tk.W)
     # LANG: Explains the jump range setting
     nb.Label(frame, text=plugin_tl("Used when the Range box in Options is empty. Leave blank to use the jump range from your ship loadout."),
-             wraplength=420, justify=tk.LEFT).grid(row=5, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+             wraplength=420, justify=tk.LEFT).grid(row=4, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
     # LANG: Settings checkbox for the Overcharge supercharge multiplier
-    nb.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=_prefs_vars['overcharge']).grid(row=6, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+    nb.Checkbutton(frame, text=plugin_tl("Overcharge supercharge (x6)"), variable=_prefs_vars['overcharge']).grid(row=5, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
 
-    ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=7, columnspan=2, padx=PADX, pady=PADY, sticky=tk.EW)
+    ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=6, columnspan=2, padx=PADX, pady=PADY, sticky=tk.EW)
     # LANG: Settings section heading for Exact Plotter options
-    nb.Label(frame, text=plugin_tl("Exact Plotter")).grid(row=8, columnspan=2, padx=2*PADX, sticky=tk.W)
+    nb.Label(frame, text=plugin_tl("Exact Plotter")).grid(row=7, columnspan=2, padx=2*PADX, sticky=tk.W)
     # LANG: Settings checkbox, Exact Plotter option
-    nb.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=_prefs_vars['already_supercharged']).grid(row=9, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+    nb.Checkbutton(frame, text=plugin_tl("Already supercharged"), variable=_prefs_vars['already_supercharged']).grid(row=8, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
     # LANG: Settings checkbox, Exact Plotter option
-    nb.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=_prefs_vars['refuel_every_scoopable']).grid(row=10, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
+    nb.Checkbutton(frame, text=plugin_tl("Refuel every scoopable star"), variable=_prefs_vars['refuel_every_scoopable']).grid(row=9, columnspan=2, padx=2*PADX, pady=PADY, sticky=tk.W)
 
     return frame
 
@@ -366,6 +361,13 @@ def prefs_changed(cmdr, is_beta):
             except Exception as e:
                 logger.debug(f"Error updating combobox theme in prefs_changed: {e}")
         
+        # Re-apply EDMC theme to the main panel
+        if hasattr(galaxy_gps, 'apply_theme'):
+            try:
+                galaxy_gps.apply_theme()
+            except Exception as e:
+                logger.debug(f"Error applying theme in prefs_changed: {e}")
+
         # Re-apply EDMC theme to the Spansh plotter options
         if hasattr(galaxy_gps, '_theme_exact_options'):
             try:
