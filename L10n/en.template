@@ -58,7 +58,8 @@
 "Clear route" = "Clear route";
 "Options" = "Options";
 "Time to scoop some fuel" = "Time to scoop some fuel";
-"Side-Kick: no fuel scoop fitted, plotting is off" = "Side-Kick: no fuel scoop fitted, plotting is off";
+"No fuel scoop fitted, plotting is off" = "No fuel scoop fitted, plotting is off";
+"Fuel" = "Fuel";
 "Plots every jump using your exact ship build and fuel. Only scoop at the marked fuel stops, or the route will no longer match your fuel." = "Plots every jump using your exact ship build and fuel. Only scoop at the marked fuel stops, or the route will no longer match your fuel.";
 "Plots from neutron star to neutron star using your ship's full-tank jump range." = "Plots from neutron star to neutron star using your ship's full-tank jump range.";
 "Calculating..." = "Calculating...";

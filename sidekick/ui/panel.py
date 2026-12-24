@@ -2,8 +2,9 @@
 import tkinter as tk
 
 from .. import _plugin_tl as plugin_tl
+from ..fuel_alert import FUEL_WARN_PERCENT
 from .entries import SystemEntry
-from .theming import DIM, ERROR, BorderedButton, add_tooltip, apply_theme, set_role, theme_ready
+from .theming import DIM, ERROR, Bar, BorderedButton, add_tooltip, apply_theme, set_role, theme_ready
 
 
 class Panel(tk.Frame):
@@ -52,7 +53,18 @@ class Panel(tk.Frame):
             self.tools_frame.columnconfigure(column, weight=1)
 
         self.status_lbl = tk.Label(self, justify=tk.LEFT, wraplength=360)
-        self.no_scoop_lbl = set_role(tk.Label(self, anchor=tk.W), DIM)
+
+        # Shown in place of the plotter when the ship has no fuel scoop
+        self.gauge_frame = tk.Frame(self)
+        self.gauge_frame.columnconfigure(1, weight=1)
+        self.gauge_range_lbl = tk.Label(self.gauge_frame)
+        self.gauge_fuel_lbl = tk.Label(self.gauge_frame)
+        self.fuel_bar = Bar(self.gauge_frame)
+        self.no_scoop_lbl = set_role(tk.Label(self.gauge_frame), DIM)
+        self.gauge_range_lbl.grid(row=0, column=0, sticky=tk.W)
+        self.gauge_fuel_lbl.grid(row=0, column=1, sticky=tk.E)
+        self.fuel_bar.grid(row=1, column=0, columnspan=2, sticky=tk.EW, pady=(2, 3))
+        self.no_scoop_lbl.grid(row=2, column=0, columnspan=2, sticky=tk.W)
 
         wide = dict(column=0, columnspan=2, padx=4, sticky=tk.EW)
         self.route_frame.grid(row=0, pady=(4, 4), **wide)
@@ -66,7 +78,7 @@ class Panel(tk.Frame):
         self.plot_btn.grid(row=6, pady=4, **wide)
         self.tools_frame.grid(row=7, pady=(0, 4), **wide)
         self.status_lbl.grid(row=8, **wide)
-        self.no_scoop_lbl.grid(row=9, **wide)
+        self.gauge_frame.grid(row=9, pady=(2, 4), **wide)
         self.show_status('')
 
     def set_language(self):
@@ -82,8 +94,8 @@ class Panel(tk.Frame):
         self.options_btn.set(text=plugin_tl("Options"))
         # LANG: Shown on a waypoint where the route says to refuel
         self.refuel_lbl.configure(text=plugin_tl("Time to scoop some fuel"))
-        # LANG: Shown instead of the plotter when the ship has no fuel scoop
-        self.no_scoop_lbl.configure(text=plugin_tl("Side-Kick: no fuel scoop fitted, plotting is off"))
+        # LANG: Shown under the fuel gauge when the ship has no fuel scoop
+        self.no_scoop_lbl.configure(text=plugin_tl("No fuel scoop fitted, plotting is off"))
         if not hasattr(self, '_tooltips'):
             self._tooltips = True
             # LANG: Exact Plotter button tooltip
@@ -119,12 +131,13 @@ class Panel(tk.Frame):
         can_plot = plugin.has_fuel_scoop is not False  # None = loadout not known yet
 
         _show(self.route_frame, route)
-        _show(self.no_scoop_lbl, not can_plot)
+        _show(self.gauge_frame, not can_plot)
         _show(self.tools_frame, can_plot or route)
         for widget in (self.from_lbl, self.destination, self.exact_btn, self.neutron_btn, self.ship_lbl, self.plot_btn):
             _show(widget, can_plot)
         if not can_plot:
             self.destination.hide_suggestions()
+            self.refresh_gauge()
 
         # LANG: Label for the CMDR's current system, where the route starts
         # LANG: Shown when the CMDR's current system is not known
@@ -147,6 +160,18 @@ class Panel(tk.Frame):
             self.next_btn.set(state=tk.DISABLED if route.at_last_waypoint else tk.NORMAL)
             self.progress_lbl.configure(text='\n'.join(plugin.progress_lines()))
             _show(self.refuel_lbl, route.current.refuel and not plugin.route_finished)
+
+    def refresh_gauge(self):
+        """Jump range and fuel. Called on every fuel change, so it only touches the gauge."""
+        plugin = self.plugin
+        self.gauge_range_lbl.configure(text=f"{plugin_tl('Range')}: {plugin.range_now():.2f} LY")
+        fuel, capacity = plugin.fuel_level()
+        known = fuel is not None and capacity
+        # LANG: Label for the fuel left in the main tank
+        self.gauge_fuel_lbl.configure(text=f"{plugin_tl('Fuel')}: {fuel:.1f} / {capacity:g} t" if known else '')
+        _show(self.fuel_bar, known)
+        if known:
+            self.fuel_bar.set(fuel / capacity, low=fuel < capacity * FUEL_WARN_PERCENT / 100)
 
     def show_status(self, text, error=False):
         """Message under the buttons. Empty text hides it."""

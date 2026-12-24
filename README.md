@@ -49,7 +49,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 The line above the button shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
 
-A ship without a fuel scoop can't follow these routes, so the plotter is hidden until you fit one.
+A ship without a fuel scoop can't follow these routes, so the plotter is swapped for a small gauge: your jump range right now, the fuel left, and a fuel bar that turns red below 25%.
 
 ### Options
 

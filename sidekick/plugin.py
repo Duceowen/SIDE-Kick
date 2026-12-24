@@ -20,6 +20,8 @@ from .ui.panel import Panel
 from .ui.route_window import RouteWindow
 from .updater import remove_retired_files
 
+FLAG_IN_MAIN_SHIP = 0x01000000  # Status.json flag
+
 ARRIVAL_EVENTS = ('FSDJump', 'CarrierJump', 'Location', 'SupercruiseEntry', 'SupercruiseExit')
 
 
@@ -33,6 +35,7 @@ class SideKick:
 
         self.route = Route()
         self.loadout = None          # Latest 'Loadout' journal event
+        self.fuel = None             # Tons in the main tank, from Status.json
         self.current_system = None
         self.current_station = None
         self.plotter = settings.plotter()
@@ -87,6 +90,18 @@ class SideKick:
         else:
             self.refresh()
 
+    def status_changed(self, entry):
+        """Status.json was updated. This happens every few seconds."""
+        self.fuel_alert.on_status(entry)
+        # In an SRV or fighter, the fuel figures aren't the ship's
+        if not (entry.get('Flags') or 0) & FLAG_IN_MAIN_SHIP:
+            return
+        fuel = (entry.get('Fuel') or {}).get('FuelMain')
+        if fuel is not None and fuel != self.fuel:
+            self.fuel = fuel
+            if self.panel and self.has_fuel_scoop is False:
+                self.panel.refresh_gauge()
+
     #   -- Ship --
 
     def _read_loadout(self):
@@ -114,6 +129,16 @@ class SideKick:
     def jump_range(self):
         """Range used by the Neutron Plotter (LY): the manual override, or the ship's own. 0 if unknown."""
         return settings.range_override() or (ship.jump_range(self.loadout, self.cargo()) if self.loadout else 0)
+
+    def range_now(self):
+        """The ship's range (LY) with the fuel and cargo on board right now."""
+        return ship.jump_range(self.loadout, self.cargo(), self.fuel) if self.loadout else 0
+
+    def fuel_level(self):
+        """(tons in the main tank, tank size). Either can be None while unknown."""
+        capacity = ship.main_tank_capacity(self.loadout)
+        # After a ship swap, the old reading can briefly be more than the new tank holds
+        return (min(self.fuel, capacity) if self.fuel is not None and capacity else self.fuel), capacity
 
     def ship_summary(self):
         if not self.loadout:

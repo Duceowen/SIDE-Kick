@@ -11,7 +11,7 @@ from theme import theme  # type: ignore
 ERROR_COLOR = '#ff4d4d'
 
 # Role of a widget, read by apply_theme(). Set with set_role().
-LINE, DIM, HIGHLIGHT, ERROR = 'line', 'dim', 'highlight', 'error'
+LINE, DIM, HIGHLIGHT, ERROR, FILL = 'line', 'dim', 'highlight', 'error', 'fill'
 
 
 def theme_ready():
@@ -72,7 +72,8 @@ def apply_theme(widget):
     elif isinstance(widget, tk.Label):
         widget.configure(bg=bg, fg=fg)
     elif isinstance(widget, (tk.Frame, tk.Toplevel)):
-        widget.configure(bg=border_color(widget) if role == LINE else bg, highlightthickness=0)
+        color = {LINE: border_color(widget), FILL: fg, ERROR: fg}.get(role, bg)
+        widget.configure(bg=color, highlightthickness=0)
 
     for child in widget.winfo_children():
         if not isinstance(child, tk.Toplevel):
@@ -99,6 +100,23 @@ class BorderedButton(tk.Frame):
 def line(parent):
     """A thin horizontal divider."""
     return set_role(tk.Frame(parent, height=1), LINE)
+
+
+class Bar(tk.Frame):
+    """A thin horizontal gauge with a border."""
+
+    def __init__(self, parent, height=8):
+        super().__init__(parent, padx=1, pady=1)
+        set_role(self, LINE)
+        self.trough = tk.Frame(self, height=height)
+        self.trough.pack(fill=tk.X, expand=True)
+        self.fill = set_role(tk.Frame(self.trough), FILL)
+
+    def set(self, fraction, low=False):
+        """Fill the bar from 0 to 1. `low` turns it red."""
+        self.fill.place(relwidth=max(0.0, min(fraction, 1.0)), relheight=1)
+        set_role(self.fill, ERROR if low else FILL)
+        apply_theme(self.fill)
 
 
 def add_tooltip(widget, text):

@@ -76,4 +76,4 @@ def journal_entry(cmdr, is_beta, system, station, entry, state):
 
 
 def dashboard_entry(cmdr, is_beta, entry):
-    _plugin.fuel_alert.on_status(entry)
+    _plugin.status_changed(entry)

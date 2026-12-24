@@ -196,8 +196,8 @@ def fuel_params(loadout):
     }
 
 
-def jump_range(loadout, cargo=0):
-    """Jump range (LY) with a full tank and the given cargo (t), or 0 when it can't be worked out.
+def jump_range(loadout, cargo=0, fuel=None):
+    """Jump range (LY) with the given cargo and fuel (t), or 0 when it can't be worked out. No `fuel` = full tank.
 
     The journal's own MaxJumpRange is for a nearly empty tank and no cargo. Plotting with it
     gives jumps the ship can't make, so it is only a scaled-down fallback for unknown drives.
@@ -207,9 +207,12 @@ def jump_range(loadout, cargo=0):
         p = fuel_params(loadout)
     except ShipError:
         return _estimated_range(loadout, cargo)
-    mass = p['base_mass'] + p['tank_size'] + cargo
-    fuel = min(p['max_fuel_per_jump'], p['tank_size'])
-    return (fuel / p['fuel_multiplier']) ** (1 / p['fuel_power']) * p['optimal_mass'] / mass + p['range_boost']
+    fuel = p['tank_size'] if fuel is None else min(fuel, p['tank_size'])
+    if fuel <= 0:
+        return 0.0
+    mass = p['base_mass'] + fuel + cargo
+    burn = min(p['max_fuel_per_jump'], fuel)
+    return (burn / p['fuel_multiplier']) ** (1 / p['fuel_power']) * p['optimal_mass'] / mass + p['range_boost']
 
 
 def _estimated_range(loadout, cargo):
