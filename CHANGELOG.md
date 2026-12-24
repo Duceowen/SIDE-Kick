@@ -22,7 +22,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - **Neutron boost is detected** from your drive: x6 for the MkII overcharge booster, x4 for the rest. The Overcharge setting is gone.
-- **No fuel scoop, no plotter.** Its place is taken by a small gauge with your ship's name, current jump range, fuel left, a fuel bar and the full-range jumps left.
+- **No fuel scoop, no plotter.** Its place is taken by a small gauge with your current jump range, fuel left, a fuel bar and the full-range jumps left.
 - **One set of settings**: the Options button and the EDMC settings tab show the same values. The third set under "Plot options" is gone, and its Exact Plotter options moved to Options.
 - **Plot route** plots straight away. One plotter is always selected, and the choice is remembered. "Standard" is gone: it was the Neutron Plotter under another name.
 - Arriving at a later waypoint skips the ones in between.
