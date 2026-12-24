@@ -4,13 +4,12 @@ Driven by the Status.json (dashboard_entry) fuel readings. The warning fires whe
 main tank drops below FUEL_WARN_PERCENT of capacity while flying (not docked/landed),
 and it is suppressed while fuel is rising (already scooping).
 """
-import logging
 import os
 import sys
 import threading
 import time
 
-logger = logging.getLogger('EDMC.Side-Kick.fuel')
+from .log import logger
 
 # ---- Tunables -----------------------------------------------------------------
 ENABLED = True

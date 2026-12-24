@@ -1,9 +1,4 @@
-"""
-Side-Kick - A Package Plugin for Elite Dangerous Market Connector
+"""Side-Kick, a route planner for Elite Dangerous Market Connector.
 
-This plugin provides route planning and navigation assistance using Spansh routing,
-with fleet carrier tracking via CAPI integration.
+This file marks the folder as an EDMC "package plugin". EDMC starts the plugin through load.py.
 """
-
-# Package Plugin marker - this file makes the plugin folder a Python package
-# Package Plugins are loaded before regular plugins in EDMC

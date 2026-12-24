@@ -1,9 +1,2 @@
-# _plugin_tl is set by load.py before this package is executed (EDMC PLUGINS.md: avoid
-# "from load import" so the name "load" is not shared across plugins). Submodules use
-# "from sidekick import _plugin_tl".
-import sys
-import traceback
-from .updater import SpanshUpdater
-from .AutoCompleter import AutoCompleter
-from .PlaceHolder import PlaceHolder
-from .sidekick import SideKick
+"""Side-Kick. load.py sets `_plugin_tl` (the translation function) before running this package."""
+from .plugin import SideKick  # noqa: F401

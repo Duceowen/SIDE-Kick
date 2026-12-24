@@ -12,9 +12,6 @@ Usage from other plugins:
         if sidekick_api.is_available():
             # Get current route information
             route_info = sidekick_api.get_route_info()
-            
-            # Get fleet carrier data
-            carriers = sidekick_api.get_fleet_carriers()
     except ImportError:
         # Side-Kick plugin not installed
         pass
@@ -23,23 +20,16 @@ API Version: Mirrors plugin version (version.json). Use get_version() at runtime
 Stability: Stable - Breaking changes will increment major version
 """
 
-import logging
-import os
 from typing import Dict, List, Optional, Any
-from copy import deepcopy
 
-from config import appname  # type: ignore
+from .log import logger
+
 
 # Module-level reference to the Side-Kick instance
-_galaxy_gps_instance = None
+_instance = None
 
 # API version: set at registration to match plugin version (version.json)
 API_VERSION = "0.0.0"
-
-# Use the plugin logger (folder name) so EDMC's filter adds osthreadid/qualname before
-# the record reaches handlers; child loggers can miss the filter and break root formatter.
-_plugin_name = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-logger = logging.getLogger(f'{appname}.{_plugin_name}')
 
 
 def _get_instance():
@@ -49,7 +39,7 @@ def _get_instance():
     Returns:
         Side-Kick instance or None if not initialized
     """
-    return _galaxy_gps_instance
+    return _instance
 
 
 def register_instance(instance):
@@ -62,8 +52,8 @@ def register_instance(instance):
     Args:
         instance: The Side-Kick instance
     """
-    global _galaxy_gps_instance, API_VERSION
-    _galaxy_gps_instance = instance
+    global _instance, API_VERSION
+    _instance = instance
     # Mirror main program version (version.json) so API version matches plugin release
     API_VERSION = str(getattr(instance, 'plugin_version', API_VERSION))
     logger.info(f"[Side-Kick API] Registered instance, API version {API_VERSION}")
@@ -81,7 +71,7 @@ def is_available() -> bool:
             # Safe to use API
             pass
     """
-    return _galaxy_gps_instance is not None
+    return _instance is not None
 
 
 def get_version() -> str:
@@ -138,56 +128,37 @@ def get_route_info() -> Optional[Dict[str, Any]]:
     instance = _get_instance()
     if not instance:
         return None
-    
-    try:
-        route_type = 'galaxy'
-        if instance.roadtoriches:
-            route_type = 'roadtoriches'
-        elif instance.fleetcarrier:
-            route_type = 'fleetcarrier'
-        elif instance.neutron:
-            route_type = 'neutron'
-        
-        return {
-            'next_stop': instance.next_stop if hasattr(instance, 'next_stop') else "No route planned",
-            'jumps_left': instance.jumps_left if hasattr(instance, 'jumps_left') else 0,
-            'offset': instance.offset if hasattr(instance, 'offset') else 0,
-            'total_waypoints': len(instance.route) if hasattr(instance, 'route') and instance.route else 0,
-            'route_type': route_type,
-            'is_loaded': bool(instance.route) if hasattr(instance, 'route') else False,
-            'distance_remaining': instance.dist_remaining if hasattr(instance, 'dist_remaining') else "",
-            'fuel_remaining': instance.fuel_remaining if hasattr(instance, 'fuel_remaining') else 0.0,
-            'fuel_used': instance.fuel_used if hasattr(instance, 'fuel_used') else 0.0
-        }
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting route info: {e}")
-        return None
+
+    route, waypoint = instance.route, instance.route.current
+    return {
+        'next_stop': waypoint.system if waypoint else "No route planned",
+        'jumps_left': route.jumps_left,
+        'offset': route.offset,
+        'total_waypoints': len(route),
+        'route_type': 'galaxy' if route.kind == 'generic' else route.kind,
+        'is_loaded': bool(route),
+        'distance_remaining': waypoint.data.get('distance remaining', '') if waypoint else '',
+        'fuel_remaining': waypoint.data.get('fuel left', '') if waypoint else '',
+        'fuel_used': waypoint.data.get('fuel used', '') if waypoint else '',
+    }
 
 
 def get_route_waypoints() -> Optional[List[str]]:
     """
-    Get list of system names in the current route.
+    Get the rows of the current route. The first item of each row is the system name.
     
     Returns:
-        List of system names (strings) or None if no route loaded.
+        List of rows (lists) or None if no route loaded.
         Returns a copy to prevent external modification.
         
     Example:
         waypoints = sidekick_api.get_route_waypoints()
         if waypoints:
             print(f"Route has {len(waypoints)} waypoints")
-            print(f"First waypoint: {waypoints[0]}")
+            print(f"First waypoint: {waypoints[0][0]}")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'route') or not instance.route:
-        return None
-    
-    try:
-        # Return a copy to prevent external modification
-        return deepcopy(instance.route)
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting route waypoints: {e}")
-        return None
+    return instance.route.legacy_rows() if instance and instance.route else None
 
 
 def get_current_waypoint() -> Optional[str]:
@@ -203,10 +174,7 @@ def get_current_waypoint() -> Optional[str]:
             print(f"Current waypoint: {current}")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'next_stop'):
-        return None
-    
-    return instance.next_stop if instance.next_stop != "No route planned" else None
+    return instance.route.current.system if instance and instance.route else None
 
 
 def get_route_progress() -> Optional[Dict[str, Any]]:
@@ -220,8 +188,8 @@ def get_route_progress() -> Optional[Dict[str, Any]]:
             'total_waypoints': int,        # Total waypoints
             'percent_complete': float,     # Percentage complete (0-100)
             'waypoints_remaining': int,    # Waypoints left
-            'current_waypoint': str,       # Current system name
-            'next_waypoint': str or None   # Next system name (None if at end)
+            'current_waypoint': list,      # Current row, system name first
+            'next_waypoint': list or None  # Next row (None if at end)
         }
         
     Example:
@@ -230,215 +198,48 @@ def get_route_progress() -> Optional[Dict[str, Any]]:
             print(f"{progress['percent_complete']:.1f}% complete")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'route') or not instance.route:
+    if not instance or not instance.route:
         return None
-    
-    try:
-        offset = instance.offset if hasattr(instance, 'offset') else 0
-        total = len(instance.route)
-        
-        current_waypoint = instance.route[offset] if 0 <= offset < total else None
-        next_waypoint = instance.route[offset + 1] if offset + 1 < total else None
-        
-        return {
-            'current_index': offset,
-            'total_waypoints': total,
-            'percent_complete': (offset / total * 100) if total > 0 else 0.0,
-            'waypoints_remaining': max(0, total - offset),
-            'current_waypoint': current_waypoint,
-            'next_waypoint': next_waypoint
-        }
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting route progress: {e}")
-        return None
+
+    rows, offset, total = instance.route.legacy_rows(), instance.route.offset, len(instance.route)
+    return {
+        'current_index': offset,
+        'total_waypoints': total,
+        'percent_complete': offset / total * 100,
+        'waypoints_remaining': total - offset,
+        'current_waypoint': rows[offset],
+        'next_waypoint': rows[offset + 1] if offset + 1 < total else None,
+    }
 
 
 # =============================================================================
-# FLEET CARRIER API
+# FLEET CARRIER API (removed)
 # =============================================================================
+# Carrier tracking is gone from Side-Kick. These stay so plugins that call them keep working.
 
 def get_fleet_carriers() -> Optional[List[Dict[str, Any]]]:
-    """
-    Get list of all tracked fleet carriers.
-    
-    Returns:
-        List of dictionaries containing carrier information, or None if error.
-        Returns a deep copy to prevent external modification.
-        
-        Each carrier dictionary contains:
-        {
-            'callsign': str,               # Carrier callsign (e.g., "ABC-123")
-            'name': str,                   # Carrier name
-            'current_system': str,         # Current system name
-            'system_address': str,         # System address
-            'fuel': int,                   # Tritium fuel amount
-            'balance': int,                # Credit balance
-            'state': str,                  # Carrier state
-            'theme': str,                  # Carrier theme
-            'docking_access': str,         # Docking access level
-            'notorious_access': str,       # Notorious access setting
-            'cargo_count': int,            # Number of cargo items
-            'cargo_value': int,            # Total cargo value
-            'tritium_in_cargo': int,       # Tritium in cargo hold
-            'icy_rings': bool,             # Has icy rings nearby
-            'pristine': bool,              # Has pristine reserves nearby
-            'last_updated': str,           # Last update timestamp
-            'source_galaxy': str           # Galaxy (Live/Legacy/Beta)
-        }
-        
-    Example:
-        carriers = sidekick_api.get_fleet_carriers()
-        if carriers:
-            for carrier in carriers:
-                print(f"{carrier['callsign']}: {carrier['name']}")
-    """
-    instance = _get_instance()
-    if not instance or not hasattr(instance, 'fleet_carrier_manager'):
-        return None
-    
-    try:
-        carriers_dict = instance.fleet_carrier_manager.get_all_carriers()
-        if not carriers_dict:
-            return []
-        
-        # Convert dict to list and return deep copy
-        carriers_list = list(carriers_dict.values())
-        return deepcopy(carriers_list)
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting fleet carriers: {e}")
-        return None
+    """Always None: Side-Kick no longer tracks fleet carriers."""
+    return None
 
 
 def get_fleet_carrier(callsign: str) -> Optional[Dict[str, Any]]:
-    """
-    Get information for a specific fleet carrier.
-    
-    Args:
-        callsign: Fleet carrier callsign (e.g., "ABC-123")
-        
-    Returns:
-        Dictionary containing carrier information (see get_fleet_carriers for format),
-        or None if carrier not found or error.
-        Returns a deep copy to prevent external modification.
-        
-    Example:
-        carrier = sidekick_api.get_fleet_carrier("ABC-123")
-        if carrier:
-            print(f"Carrier location: {carrier['current_system']}")
-    """
-    instance = _get_instance()
-    if not instance or not hasattr(instance, 'fleet_carrier_manager'):
-        return None
-    
-    try:
-        carrier = instance.fleet_carrier_manager.get_carrier(callsign)
-        return deepcopy(carrier) if carrier else None
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting fleet carrier {callsign}: {e}")
-        return None
+    """Always None: Side-Kick no longer tracks fleet carriers."""
+    return None
 
 
 def get_selected_fleet_carrier() -> Optional[Dict[str, Any]]:
-    """
-    Get the currently selected fleet carrier in the Side-Kick UI.
-    
-    Returns:
-        Dictionary containing carrier information (see get_fleet_carriers for format),
-        or None if no carrier selected or error.
-        Returns a deep copy to prevent external modification.
-        
-    Example:
-        carrier = sidekick_api.get_selected_fleet_carrier()
-        if carrier:
-            print(f"Selected: {carrier['callsign']}")
-    """
-    instance = _get_instance()
-    if not instance or not hasattr(instance, 'selected_fleet_carrier'):
-        return None
-    
-    try:
-        callsign = instance.selected_fleet_carrier
-        if not callsign:
-            return None
-        
-        carrier = instance.fleet_carrier_manager.get_carrier(callsign)
-        return deepcopy(carrier) if carrier else None
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting selected fleet carrier: {e}")
-        return None
+    """Always None: Side-Kick no longer tracks fleet carriers."""
+    return None
 
 
 def get_fleet_carrier_cargo(callsign: str) -> Optional[List[Dict[str, Any]]]:
-    """
-    Get cargo details for a specific fleet carrier.
-    
-    Args:
-        callsign: Fleet carrier callsign (e.g., "ABC-123")
-        
-    Returns:
-        List of dictionaries containing cargo information, or None if error.
-        Returns a deep copy to prevent external modification.
-        
-        Each cargo dictionary contains:
-        {
-            'commodity': str,              # Commodity name
-            'localized_name': str,         # Localized commodity name
-            'quantity': int,               # Quantity in cargo
-            'value': int                   # Total value
-        }
-        
-    Example:
-        cargo = sidekick_api.get_fleet_carrier_cargo("ABC-123")
-        if cargo:
-            for item in cargo:
-                print(f"{item['localized_name']}: {item['quantity']}")
-    """
-    instance = _get_instance()
-    if not instance or not hasattr(instance, 'cargo_manager'):
-        return None
-    
-    try:
-        cargo = instance.cargo_manager.get_cargo_for_carrier(callsign)
-        return deepcopy(cargo) if cargo else []
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting cargo for {callsign}: {e}")
-        return None
+    """Always None: Side-Kick no longer tracks fleet carriers."""
+    return None
 
 
 def get_fleet_carrier_ships(callsign: str) -> Optional[List[Dict[str, Any]]]:
-    """
-    Get stored ships for a specific fleet carrier.
-    
-    Args:
-        callsign: Fleet carrier callsign (e.g., "ABC-123")
-        
-    Returns:
-        List of dictionaries containing ship information, or None if error.
-        Returns a deep copy to prevent external modification.
-        
-        Each ship dictionary contains:
-        {
-            'ship_type': str,              # Ship type (e.g., "Anaconda")
-            'ship_name': str,              # Custom ship name
-            'ship_id': str,                # Unique ship ID
-            'last_updated': str            # Last update timestamp
-        }
-        
-    Example:
-        ships = sidekick_api.get_fleet_carrier_ships("ABC-123")
-        if ships:
-            print(f"Carrier has {len(ships)} ships stored")
-    """
-    instance = _get_instance()
-    if not instance or not hasattr(instance, 'ships_manager'):
-        return None
-    
-    try:
-        ships = instance.ships_manager.get_ships_for_carrier(callsign)
-        return deepcopy(ships) if ships else []
-    except Exception as e:
-        logger.error(f"[Side-Kick API] Error getting ships for {callsign}: {e}")
-        return None
+    """Always None: Side-Kick no longer tracks fleet carriers."""
+    return None
 
 
 # =============================================================================
@@ -458,10 +259,7 @@ def get_current_system() -> Optional[str]:
             print(f"Current system: {system}")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'system'):
-        return None
-    
-    return instance.system if instance.system else None
+    return instance.current_system if instance else None
 
 
 def get_current_station() -> Optional[str]:
@@ -477,10 +275,7 @@ def get_current_station() -> Optional[str]:
             print(f"Docked at: {station}")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'station'):
-        return None
-    
-    return instance.station if instance.station else None
+    return instance.current_station if instance else None
 
 
 def is_docked() -> bool:
@@ -495,10 +290,7 @@ def is_docked() -> bool:
             print("Player is docked")
     """
     instance = _get_instance()
-    if not instance or not hasattr(instance, 'station'):
-        return False
-    
-    return bool(instance.station)
+    return bool(instance and instance.current_station)
 
 
 # =============================================================================

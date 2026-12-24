@@ -1,297 +1,56 @@
 /* Side-Kick Plugin Serbian (Latin) Translation */
 
-/* load.py: Update notification dialog */
-"New Side-Kick update available!" = "Dostupno novo Side-Kick ažuriranje!";
-
-/* load.py: Update installation instructions */
-"If you choose to install it, you will have to restart EDMC for it to take effect." = "Ako odlučite da ga instalirate, moraćete da restartujete EDMC da bi stupilo na snagu.";
-
-/* load.py: Prompt to install update */
-"Install?" = "Instalirati?";
-
-/* load.py: Confirmation message after accepting update */
-"The update will be installed as soon as you quit EDMC." = "Ažuriranje će biti instalirano čim zatvorite EDMC.";
-
-/* load.py: Status text while update is downloading and installing */
-"Downloading and installing update, please wait…" = "Preuzimanje i instaliranje ažuriranja, sačekajte…";
-
-/* load.py: Shown after update install, before EDMC is closed */
-"Update installed. EDMC will now close." = "Ažuriranje instalirano. EDMC će se sada zatvoriti.";
-
-/* load.py: Title for update-failed error dialog */
-"Side-Kick Update" = "Side-Kick ažuriranje";
-
-/* load.py: Shown when update download/install failed */
-"Update failed. Check the EDMC log for details." = "Ažuriranje nije uspelo. Proverite EDMC dnevnik za detalje.";
-
-/* load.py: Error dialog title */
-"Side-Kick Error" = "Side-Kick greška";
-
-/* load.py: Error message when plugin fails to initialize */
-"Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details." = "Neuspešna inicijalizacija dodatka:{CR}{ERROR}{CR}{CR}Proverite EDMC log za detalje.";
-
-/* Side-Kick.py: Button to view all fleet carriers */
-"View All" = "Prikaži sve";
-
-/* Side-Kick.py: Button to open Inara website */
-"Inara" = "Inara";
-
-/* Side-Kick.py: Button to find tritium on Inara */
-"Find Trit" = "Pronađi tricijum";
-
-/* Side-Kick.py: Button to import route from CSV file */
-"Import file" = "Uvezi fajl";
-
-/* Side-Kick.py: Button to view current route */
-"View Route" = "Prikaži rutu";
-
-/* Side-Kick.py: Button to show route plotting GUI */
-"Plot route" = "Nacrtaj rutu";
-
-/* Side-Kick.py: Button to calculate/compute route */
-"Calculate" = "Izračunaj";
-
-/* Side-Kick.py: Button to cancel route plotting */
-"Cancel" = "Otkaži";
-
-/* Side-Kick.py: Button to clear current route */
-"Clear route" = "Obriši rutu";
-
-/* Side-Kick.py: Button text during route calculation */
-"Computing..." = "Računanje...";
-
-/* Side-Kick.py: Label for fleet carrier selector */
-"Fleet Carrier:" = "Nosač flote:";
-
-/* Side-Kick.py: Label for fleet carrier system display */
-"System:" = "Sistem:";
-
-/* Side-Kick.py: Label for icy rings status */
-"Icy Rings" = "Ledeni prstenovi";
-
-/* Side-Kick.py: Label for pristine ring status */
-"Pristine" = "Netaknuto";
-
-/* Side-Kick.py: Label for fleet carrier balance */
-"Balance:" = "Stanje:";
-
-/* Side-Kick.py: Label for neutron star supercharge toggle */
-"Supercharge" = "Superpunjenje";
-
-/* Side-Kick.py: Placeholder text for source system input */
-"Source System" = "Izvorni sistem";
-
-/* Side-Kick.py: Placeholder text for destination system input */
-"Destination System" = "Sistem odredišta";
-
-/* Side-Kick.py: Placeholder text for jump range input */
-"Range (LY)" = "Domet (LY)";
-
-/* Side-Kick.py: Label for efficiency slider */
-"Efficiency (%)" = "Efikasnost (%)";
-
-/* Side-Kick.py: Confirmation dialog for clearing route */
+/* sidekick/plugin.py */
+"Yes" = "Da";
+"No" = "Ne";
 "Are you sure you want to clear the current route?" = "Da li ste sigurni da želite da obrišete trenutnu rutu?";
-
-/* Side-Kick.py: Warning when no fleet carrier selected */
-"No Carrier Selected" = "Nosač nije izabran";
-
-/* Side-Kick.py: Message when no fleet carrier selected */
-"Please select a fleet carrier first." = "Molimo prvo izaberite nosač flote.";
-
-/* Side-Kick.py: Error dialog title */
-"Error" = "Greška";
-
-/* Side-Kick.py: Error opening Inara website */
-"Failed to open Inara page." = "Neuspešno otvaranje Inara stranice.";
-
-/* Side-Kick.py: Warning when carrier system unknown */
-"No System" = "Nema sistema";
-
-/* Side-Kick.py: Message when carrier system unknown */
-"Could not determine carrier's current system." = "Nije moguće odrediti trenutni sistem nosača.";
-
-/* Side-Kick.py: Error opening Inara tritium search */
-"Failed to open Inara Tritium search." = "Neuspešno otvaranje Inara pretrage tricijuma.";
-
-/* Side-Kick.py: Warning when no carrier data available */
-"No Carrier Data" = "Nema podataka nosača";
-
-/* Side-Kick.py: Message when no carrier data available */
-"No fleet carrier data available." = "Nema dostupnih podataka nosača flote.";
-
-/* Side-Kick.py: Warning when carrier system location unknown */
-"Could not determine carrier's current system location." = "Nije moguće odrediti lokaciju trenutnog sistema nosača.";
-
-/* Side-Kick.py: Warning when no carrier selected */
-"No Carrier" = "Nema nosača";
-
-/* Side-Kick.py: Message when no carrier selected */
-"No fleet carrier selected." = "Nosač flote nije izabran.";
-
-/* windows.py: Window title for fleet carrier list */
-"Fleet Carriers" = "Nosači flote";
-
-/* windows.py: Info message when no route is loaded */
-"No route is currently loaded." = "Trenutno nije učitana nijedna ruta.";
-
-/* windows.py: Warning dialog title for missing route file */
-"Route File Not Found" = "Fajl rute nije pronađen";
-
-/* windows.py: Warning message about missing route file */
-"Route CSV file not found. Please import the route again." = "CSV fajl rute nije pronađen. Molimo uvezite rutu ponovo.";
-
-/* windows.py: Info when no route data to display */
-"No route data to display." = "Nema podataka rute za prikaz.";
-
-/* windows.py: Error reading route CSV file */
-"Failed to read route CSV file." = "Neuspešno čitanje CSV fajla rute.";
-
-/* windows.py: Error displaying carrier details */
-"Failed to display carrier details." = "Neuspešno prikazivanje detalja nosača.";
-
-/* windows.py: Error displaying route */
-"Failed to display route." = "Neuspešno prikazivanje rute.";
-
-/* windows.py: Error opening cargo details */
-"Failed to open cargo details: {ERROR}" = "Neuspešno otvaranje detalja tereta: {ERROR}";
-
-/* windows.py: Error opening ships details */
-"Failed to open ships details: {ERROR}" = "Neuspešno otvaranje detalja brodova: {ERROR}";
-
-/* Side-Kick.py: Label prefix for next waypoint in route */
-"Next waypoint: " = "Sledeći waypoint: ";
-
-/* Side-Kick.py: Label for estimated jumps remaining */
+"Supercharge" = "Superpunjenje";
+"Cargo" = "Teret";
+"Please provide a destination system." = "Molimo navedite sistem odredišta.";
+"Error while trying to plot a route, please try again." = "Greška pri pokušaju crtanja rute, molimo pokušajte ponovo.";
+"Finished" = "Završeno";
+"Start of the journey" = "Početak putovanja";
 "Estimated jumps left: " = "Procenjeno preostalih skokova: ";
 
-/* Side-Kick.py: Label for bodies to scan at current system */
-"Bodies to scan at: " = "Tela za skeniranje u: ";
+/* sidekick/settings.py */
+"Efficiency (%)" = "Efikasnost (%)";
 
-/* Side-Kick.py: Warning label when tritium restock needed */
-"Warning: Restock Tritium" = "Upozorenje: Dopunite tricijum";
+/* sidekick/ui/dialogs.py */
+"OK" = "U redu";
 
-/* Side-Kick.py: Reminder label to refuel ship */
+/* sidekick/ui/options_window.py */
+"Cancel" = "Otkaži";
+
+/* sidekick/ui/panel.py */
+"Clear route" = "Obriši rutu";
 "Time to scoop some fuel" = "Vreme da sakupite gorivo";
+"Plot route" = "Nacrtaj rutu";
+"Next waypoint: " = "Sledeći waypoint: ";
 
-/* Side-Kick.py: Label for next waypoint jumps count */
-"Next waypoint jumps" = "Skokovi do sledećeg waypointa";
-
-/* windows.py: Window title for fleet carrier details */
-"Fleet Carrier Details" = "Detalji nosača flote";
-
-/* windows.py: Window title for route view */
-"Route View" = "Pregled rute";
-
-/* Side-Kick.py: Message shown at start of route */
-"Start of the journey" = "Početak putovanja";
-
-/* Side-Kick.py: Label for remaining jumps after current waypoint */
-"Remaining jumps afterwards" = "Preostali skokovi nakon toga";
-
-/* Side-Kick.py: Message shown when route is completed */
-"Finished" = "Završeno";
-
-/* Side-Kick.py: Label for next jump distance in LY */
-"Next jump LY" = "Sledeći skok LY";
-
-/* Side-Kick.py: Label for distance remaining to destination */
-"Distance Remaining" = "Preostala udaljenost";
-
-/* Fleet Carrier window headers */
-"Select" = "Izaberi";
-"Callsign" = "Pozivni znak";
-"Name" = "Ime";
-"EDSM" = "EDSM";
-"System" = "Sistem";
-"Tritium" = "Tricijum";
-"Balance" = "Stanje";
-"Cargo" = "Teret";
-"Shipyard" = "Brodogradilište";
-"State" = "Stanje";
-"Theme" = "Tema";
-"Docking Access" = "Pristup pristajanju";
-"Notorious Access" = "Zloglasni pristup";
-"Last Updated" = "Poslednje ažurirano";
-
-/* Route View window headers - Common */
+/* sidekick/ui/route_window.py */
 "System Name" = "Ime sistema";
 "Distance" = "Udaljenost";
 "Distance To Arrival" = "Udaljenost do dolaska";
+"Distance Remaining" = "Preostala udaljenost";
 "Jumps" = "Skokovi";
 "Fuel Left" = "Preostalo gorivo";
 "Fuel Used" = "Iskorišćeno gorivo";
 "Refuel" = "Tankovanje";
 "Neutron Star" = "Neutronska zvezda";
-
-/* Route View window headers - Fleet Carrier */
-"Tritium in tank" = "Tricijum u rezervoaru";
-"Tritium in market" = "Tricijum na tržištu";
 "Icy Ring" = "Ledeni prsten";
 "Pristine" = "Netaknuto";
 "Restock Tritium" = "Dopunite tricijum";
-
-/* Route View window headers - Road to Riches */
 "Body Name" = "Ime tela";
 "Body Subtype" = "Podtip tela";
 "Is Terraformable" = "Je terraformabilno";
 "Estimated Scan Value" = "Procenjena vrednost skeniranja";
 "Estimated Mapping Value" = "Procenjena vrednost mapiranja";
+"Route View" = "Pregled rute";
 
-/* Side-Kick.py: Label for fuel used in route */
-"Fuel Used" = "Iskorišćeno gorivo";
-
-/* Side-Kick.py: Label for fuel remaining in route */
-"Fuel Remaining" = "Preostalo gorivo";
-
-/* Side-Kick.py: Label for number of jumps to waypoint */
-"Number of Jumps" = "Broj skokova";
-
-/* Side-Kick.py: Urgent warning to restock tritium */
-"Restock Tritium Now" = "Dopunite tricijum sada";
-
-/* Side-Kick.py: Warning when destination system is missing in route planner */
-"Please provide a destination system." = "Molimo navedite sistem odredišta.";
-
-/* Side-Kick.py: Error message when route plotting fails */
-"Error while trying to plot a route, please try again." = "Greška pri pokušaju crtanja rute, molimo pokušajte ponovo.";
-
-/* message_dialog.py: Yes button in confirmation dialogs */
-"Yes" = "Da";
-
-/* message_dialog.py: No button in confirmation dialogs */
-"No" = "Ne";
-
-/* message_dialog.py: OK button in dialogs */
-"OK" = "U redu";
-
-/* message_dialog.py: Cancel button in dialogs - already defined in Side-Kick.py but also used here */
-/* "Cancel" = "Otkaži"; */
-
-/* windows.py: Cargo Details window title */
-"Cargo Details" = "Detalji tereta";
-
-/* windows.py: Message when cargo manager not available */
-"Cargo manager not available." = "Menadžer tereta nije dostupan.";
-
-/* windows.py: Message when no cargo data available for carrier */
-"No cargo data available for" = "Nema dostupnih podataka tereta za";
-
-/* windows.py: Cargo window column headers */
-"Cargo" = "Teret";
-"Quantity" = "Količina";
-"Value" = "Vrednost";
-
-/* windows.py: Ships Details window title */
-"Ships Details" = "Detalji brodova";
-
-/* windows.py: Message when ships manager not available */
-"Ships manager not available." = "Menadžer brodova nije dostupan.";
-
-/* windows.py: Message when no ships data available for carrier */
-"No ships data available for" = "Nema dostupnih podataka brodova za";
-
-/* windows.py: Ships window column headers */
-"Ship" = "Brod";
-"Ship Name" = "Ime broda";
-/* "Last Updated" = "Poslednje ažurirano"; */ /* Already defined in Fleet Carrier headers */
+/* sidekick/ui/update_prompt.py */
+"If you choose to install it, you will have to restart EDMC for it to take effect." = "Ako odlučite da ga instalirate, moraćete da restartujete EDMC da bi stupilo na snagu.";
+"New Side-Kick update available!" = "Dostupno novo Side-Kick ažuriranje!";
+"Install?" = "Instalirati?";
+"Update installed. EDMC will now close." = "Ažuriranje instalirano. EDMC će se sada zatvoriti.";
+"Update failed. Check the EDMC log for details." = "Ažuriranje nije uspelo. Proverite EDMC dnevnik za detalje.";
+"Downloading and installing update, please wait…" = "Preuzimanje i instaliranje ažuriranja, sačekajte…";

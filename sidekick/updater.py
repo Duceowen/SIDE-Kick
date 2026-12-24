@@ -1,83 +1,76 @@
-import json
-import logging
+"""Checks GitHub for a newer release and installs it over the plugin folder."""
 import os
-import traceback
+import re
 import zipfile
 
-from config import appname, user_agent  # type: ignore
 import timeout_session  # type: ignore
+from config import user_agent  # type: ignore
 
-# We need a name of plugin dir, not Side-Kick.py dir
-plugin_name = os.path.basename(os.path.dirname(os.path.dirname(__file__)))
-logger = logging.getLogger(f'{appname}.{plugin_name}')
+from .log import logger
+
+GITHUB_REPO = "Duceowen/SIDE-Kick"
+
+# Files from older versions. Updates unzip over the folder, so these would otherwise stay behind.
+RETIRED_FILES = (
+    'version.txt', 'exact_route.json',
+    'sidekick/AutoCompleter.py', 'sidekick/PlaceHolder.py', 'sidekick/exact_plotter.py', 'sidekick/sidekick.py',
+    'sidekick/ui_helpers.py', 'sidekick/windows.py',
+    'sidekick/ui/message_dialog.py', 'sidekick/ui/widget_styler.py', 'sidekick/ui/window_manager.py',
+)
 
 
-class SpanshUpdater():
-    def __init__(self, version, plugin_dir):
-        self.version = version
-        self.zip_name = "Side-Kick_" + version.replace('.', '') + ".zip"
-        self.plugin_dir = plugin_dir
-        self.zip_path = os.path.join(self.plugin_dir, self.zip_name)
-        self.zip_downloaded = False
-        self.changelogs = self.get_changelog()
-
-    def download_zip(self):
-        # GitHub repository configuration
-        github_repo = "Duceowen/SIDE-Kick"  # Format: "username/repository"
-        
-        # Release tag on GitHub is the version string without "v" (e.g. 1.5.1 not v1.5.1)
-        url = f'https://github.com/{github_repo}/releases/download/{self.version}/{self.zip_name}'
-        logger.info(f"Side-Kick update: fetching {url}")
-
+def remove_retired_files(plugin_dir):
+    for name in RETIRED_FILES:
+        path = os.path.join(plugin_dir, *name.split('/'))
         try:
-            session = timeout_session.new_session()
-            session.headers['User-Agent'] = user_agent + ' Side-Kick'
-            r = session.get(url, timeout=60)
-            if r.status_code == 200:
-                with open(self.zip_path, 'wb') as f:
-                    f.write(r.content)
-                logger.info(f"Side-Kick update: downloaded to {self.zip_path}")
-                self.zip_downloaded = True
-            else:
-                logger.warning(f"Side-Kick update: download failed status={r.status_code} url={url}")
-                self.zip_downloaded = False
-        except Exception:
-            logger.warning('!! ' + traceback.format_exc(), exc_info=False)
-            self.zip_downloaded = False
-        
-        return self.zip_downloaded
+            if os.path.isfile(path):
+                os.remove(path)
+        except OSError as e:
+            logger.debug(f"Could not remove old file {path}: {e}")
+
+
+def _version_key(version):
+    return [int(n) for n in re.findall(r'\d+', version)]
+
+
+def _get(url, timeout):
+    session = timeout_session.new_session()
+    session.headers['User-Agent'] = user_agent + ' Side-Kick'
+    response = session.get(url, timeout=timeout)
+    response.raise_for_status()
+    return response
+
+
+class Update:
+    """A release newer than the installed version."""
+
+    def __init__(self, version, changelog, plugin_dir):
+        self.version = version
+        self.changelog = changelog
+        self.plugin_dir = plugin_dir
 
     def install(self):
-        # Use existing zip if already downloaded (e.g. pre-downloaded when user clicked Install)
-        zip_ready = os.path.isfile(self.zip_path)
-        if not zip_ready:
-            zip_ready = self.download_zip()
-        if zip_ready:
-            try:
-                with zipfile.ZipFile(self.zip_path, 'r') as zip_ref:
-                    zip_ref.extractall(self.plugin_dir)
-                os.remove(self.zip_path)
-                logger.info("Side-Kick update extracted successfully")
-            except Exception:
-                logger.warning('!! ' + traceback.format_exc(), exc_info=False)
-        else:
-            logger.warning("Error when downloading the latest Side-Kick update")
-
-    def get_changelog(self):
-        # GitHub repository configuration
-        github_repo = "Duceowen/SIDE-Kick"  # Format: "username/repository"
-        
-        url = f"https://api.github.com/repos/{github_repo}/releases/latest"
+        """Download the release zip and unzip it over the plugin. Raises on failure."""
+        # Release tag is the version ("2.1.0"); the zip is Side-Kick_210.zip
+        zip_name = f"Side-Kick_{self.version.replace('.', '')}.zip"
+        zip_path = os.path.join(self.plugin_dir, zip_name)
+        url = f'https://github.com/{GITHUB_REPO}/releases/download/{self.version}/{zip_name}'
+        logger.info(f"Side-Kick update: fetching {url}")
         try:
-            session = timeout_session.new_session()
-            session.headers['User-Agent'] = user_agent + ' Side-Kick'
-            r = session.get(url, timeout=2)
-            if r.status_code == 200:
-                # Get the changelog and replace all breaklines with simple ones
-                changelogs = json.loads(r.content)["body"]
-                changelogs = "\n".join(changelogs.splitlines())
-                return changelogs
+            with open(zip_path, 'wb') as fh:
+                fh.write(_get(url, 60).content)
+            with zipfile.ZipFile(zip_path) as archive:
+                archive.extractall(self.plugin_dir)
+        finally:
+            if os.path.exists(zip_path):
+                os.remove(zip_path)
+        logger.info("Side-Kick update installed")
 
-        except Exception:
-            logger.warning('!! ' + traceback.format_exc(), exc_info=False)
-        return None
+
+def find_update(installed_version, plugin_dir):
+    """Return an Update if GitHub has a newer release, else None. Blocking."""
+    release = _get(f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest", 10).json()
+    version = (release.get('tag_name') or '').lstrip('vV').strip()
+    if _version_key(version) > _version_key(installed_version):
+        return Update(version, '\n'.join((release.get('body') or '').splitlines()), plugin_dir)
+    return None

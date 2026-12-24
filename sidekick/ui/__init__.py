@@ -1,10 +1,1 @@
-"""
-UI components for Side-Kick plugin.
-"""
-
-from .window_manager import create_themed_window, restore_window_position
-from .widget_styler import style_scrollbars
-from .message_dialog import showinfo, showwarning, showerror, askyesno, askokcancel
-
-__all__ = ['create_themed_window', 'restore_window_position', 'style_scrollbars',
-           'showinfo', 'showwarning', 'showerror', 'askyesno', 'askokcancel']
+"""Everything Side-Kick draws: the main window panel, its windows and dialogs."""

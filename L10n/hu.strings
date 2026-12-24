@@ -1,297 +1,56 @@
 /* Side-Kick Plugin Hungarian Translation */
 
-/* load.py: Update notification dialog */
-"New Side-Kick update available!" = "Új Side-Kick frissítés elérhető!";
-
-/* load.py: Update installation instructions */
-"If you choose to install it, you will have to restart EDMC for it to take effect." = "Ha telepíteni szeretnéd, újra kell indítanod az EDMC-t, hogy érvénybe lépjen.";
-
-/* load.py: Prompt to install update */
-"Install?" = "Telepítés?";
-
-/* load.py: Confirmation message after accepting update */
-"The update will be installed as soon as you quit EDMC." = "A frissítés telepítve lesz, amint kilépsz az EDMC-ből.";
-
-/* load.py: Status text while update is downloading and installing */
-"Downloading and installing update, please wait…" = "Frissítés letöltése és telepítése, kérjük várjon…";
-
-/* load.py: Shown after update install, before EDMC is closed */
-"Update installed. EDMC will now close." = "Frissítés telepítve. Az EDMC most bezáródik.";
-
-/* load.py: Title for update-failed error dialog */
-"Side-Kick Update" = "Side-Kick frissítés";
-
-/* load.py: Shown when update download/install failed */
-"Update failed. Check the EDMC log for details." = "A frissítés sikertelen. Részletek az EDMC naplójában.";
-
-/* load.py: Error dialog title */
-"Side-Kick Error" = "Side-Kick hiba";
-
-/* load.py: Error message when plugin fails to initialize */
-"Failed to initialize plugin:{CR}{ERROR}{CR}{CR}Check EDMC log for details." = "A bővítmény inicializálása sikertelen:{CR}{ERROR}{CR}{CR}Részletekért nézd meg az EDMC naplóját.";
-
-/* Side-Kick.py: Button to view all fleet carriers */
-"View All" = "Összes megjelenítése";
-
-/* Side-Kick.py: Button to open Inara website */
-"Inara" = "Inara";
-
-/* Side-Kick.py: Button to find tritium on Inara */
-"Find Trit" = "Tritium keresése";
-
-/* Side-Kick.py: Button to import route from CSV file */
-"Import file" = "Fájl importálása";
-
-/* Side-Kick.py: Button to view current route */
-"View Route" = "Útvonal megtekintése";
-
-/* Side-Kick.py: Button to show route plotting GUI */
-"Plot route" = "Útvonal tervezése";
-
-/* Side-Kick.py: Button to calculate/compute route */
-"Calculate" = "Számítás";
-
-/* Side-Kick.py: Button to cancel route plotting */
-"Cancel" = "Mégse";
-
-/* Side-Kick.py: Button to clear current route */
-"Clear route" = "Útvonal törlése";
-
-/* Side-Kick.py: Button text during route calculation */
-"Computing..." = "Számítás...";
-
-/* Side-Kick.py: Label for fleet carrier selector */
-"Fleet Carrier:" = "Flotta hordozó:";
-
-/* Side-Kick.py: Label for fleet carrier system display */
-"System:" = "Rendszer:";
-
-/* Side-Kick.py: Label for icy rings status */
-"Icy Rings" = "Jeges gyűrűk";
-
-/* Side-Kick.py: Label for pristine ring status */
-"Pristine" = "Érintetlen";
-
-/* Side-Kick.py: Label for fleet carrier balance */
-"Balance:" = "Egyenleg:";
-
-/* Side-Kick.py: Label for neutron star supercharge toggle */
-"Supercharge" = "Töltés";
-
-/* Side-Kick.py: Placeholder text for source system input */
-"Source System" = "Forrásrendszer";
-
-/* Side-Kick.py: Placeholder text for destination system input */
-"Destination System" = "Célrendszer";
-
-/* Side-Kick.py: Placeholder text for jump range input */
-"Range (LY)" = "Hatótávolság (LY)";
-
-/* Side-Kick.py: Label for efficiency slider */
-"Efficiency (%)" = "Hatékonyság (%)";
-
-/* Side-Kick.py: Confirmation dialog for clearing route */
+/* sidekick/plugin.py */
+"Yes" = "Igen";
+"No" = "Nem";
 "Are you sure you want to clear the current route?" = "Biztosan törölni szeretnéd az aktuális útvonalat?";
-
-/* Side-Kick.py: Warning when no fleet carrier selected */
-"No Carrier Selected" = "Nincs hordozó kiválasztva";
-
-/* Side-Kick.py: Message when no fleet carrier selected */
-"Please select a fleet carrier first." = "Kérjük, először válassz ki egy flotta hordozót.";
-
-/* Side-Kick.py: Error dialog title */
-"Error" = "Hiba";
-
-/* Side-Kick.py: Error opening Inara website */
-"Failed to open Inara page." = "Az Inara oldal megnyitása sikertelen.";
-
-/* Side-Kick.py: Warning when carrier system unknown */
-"No System" = "Nincs rendszer";
-
-/* Side-Kick.py: Message when carrier system unknown */
-"Could not determine carrier's current system." = "Nem sikerült meghatározni a hordozó aktuális rendszerét.";
-
-/* Side-Kick.py: Error opening Inara tritium search */
-"Failed to open Inara Tritium search." = "Az Inara tritium keresés megnyitása sikertelen.";
-
-/* Side-Kick.py: Warning when no carrier data available */
-"No Carrier Data" = "Nincs hordozó adat";
-
-/* Side-Kick.py: Message when no carrier data available */
-"No fleet carrier data available." = "Nincs flotta hordozó adat elérhető.";
-
-/* Side-Kick.py: Warning when carrier system location unknown */
-"Could not determine carrier's current system location." = "Nem sikerült meghatározni a hordozó aktuális rendszerének helyét.";
-
-/* Side-Kick.py: Warning when no carrier selected */
-"No Carrier" = "Nincs hordozó";
-
-/* Side-Kick.py: Message when no carrier selected */
-"No fleet carrier selected." = "Nincs flotta hordozó kiválasztva.";
-
-/* windows.py: Window title for fleet carrier list */
-"Fleet Carriers" = "Flotta hordozók";
-
-/* windows.py: Info message when no route is loaded */
-"No route is currently loaded." = "Jelenleg nincs útvonal betöltve.";
-
-/* windows.py: Warning dialog title for missing route file */
-"Route File Not Found" = "Útvonal fájl nem található";
-
-/* windows.py: Warning message about missing route file */
-"Route CSV file not found. Please import the route again." = "Az útvonal CSV fájl nem található. Kérjük, importáld újra az útvonalat.";
-
-/* windows.py: Info when no route data to display */
-"No route data to display." = "Nincs megjeleníthető útvonal adat.";
-
-/* windows.py: Error reading route CSV file */
-"Failed to read route CSV file." = "Az útvonal CSV fájl olvasása sikertelen.";
-
-/* windows.py: Error displaying carrier details */
-"Failed to display carrier details." = "A hordozó részleteinek megjelenítése sikertelen.";
-
-/* windows.py: Error displaying route */
-"Failed to display route." = "Az útvonal megjelenítése sikertelen.";
-
-/* windows.py: Error opening cargo details */
-"Failed to open cargo details: {ERROR}" = "A rakomány részleteinek megnyitása sikertelen: {ERROR}";
-
-/* windows.py: Error opening ships details */
-"Failed to open ships details: {ERROR}" = "A hajók részleteinek megnyitása sikertelen: {ERROR}";
-
-/* Side-Kick.py: Label prefix for next waypoint in route */
-"Next waypoint: " = "Következő útpont: ";
-
-/* Side-Kick.py: Label for estimated jumps remaining */
+"Supercharge" = "Töltés";
+"Cargo" = "Rakomány";
+"Please provide a destination system." = "Kérjük, adj meg egy célrendszert.";
+"Error while trying to plot a route, please try again." = "Hiba az útvonal tervezése során, kérjük próbáld újra.";
+"Finished" = "Befejezve";
+"Start of the journey" = "Az út kezdete";
 "Estimated jumps left: " = "Becsült hátralévő ugrás: ";
 
-/* Side-Kick.py: Label for bodies to scan at current system */
-"Bodies to scan at: " = "Szkennelendő égitestek: ";
+/* sidekick/settings.py */
+"Efficiency (%)" = "Hatékonyság (%)";
 
-/* Side-Kick.py: Warning label when tritium restock needed */
-"Warning: Restock Tritium" = "Figyelmeztetés: Tritium újratöltés";
+/* sidekick/ui/dialogs.py */
+"OK" = "OK";
 
-/* Side-Kick.py: Reminder label to refuel ship */
+/* sidekick/ui/options_window.py */
+"Cancel" = "Mégse";
+
+/* sidekick/ui/panel.py */
+"Clear route" = "Útvonal törlése";
 "Time to scoop some fuel" = "Ideje üzemanyagot felszívni";
+"Plot route" = "Útvonal tervezése";
+"Next waypoint: " = "Következő útpont: ";
 
-/* Side-Kick.py: Label for next waypoint jumps count */
-"Next waypoint jumps" = "Ugrások a következő útpontig";
-
-/* windows.py: Window title for fleet carrier details */
-"Fleet Carrier Details" = "Flotta hordozó részletek";
-
-/* windows.py: Window title for route view */
-"Route View" = "Útvonal nézet";
-
-/* Side-Kick.py: Message shown at start of route */
-"Start of the journey" = "Az út kezdete";
-
-/* Side-Kick.py: Label for remaining jumps after current waypoint */
-"Remaining jumps afterwards" = "Hátralévő ugrások utána";
-
-/* Side-Kick.py: Message shown when route is completed */
-"Finished" = "Befejezve";
-
-/* Side-Kick.py: Label for next jump distance in LY */
-"Next jump LY" = "Következő ugrás LY";
-
-/* Side-Kick.py: Label for distance remaining to destination */
-"Distance Remaining" = "Hátralévő távolság";
-
-/* Fleet Carrier window headers */
-"Select" = "Kiválasztás";
-"Callsign" = "Hívójel";
-"Name" = "Név";
-"EDSM" = "EDSM";
-"System" = "Rendszer";
-"Tritium" = "Tritium";
-"Balance" = "Egyenleg";
-"Cargo" = "Rakomány";
-"Shipyard" = "Hajógyár";
-"State" = "Állapot";
-"Theme" = "Téma";
-"Docking Access" = "Dokkolási hozzáférés";
-"Notorious Access" = "Rosszhírű hozzáférés";
-"Last Updated" = "Utolsó frissítés";
-
-/* Route View window headers - Common */
+/* sidekick/ui/route_window.py */
 "System Name" = "Rendszernév";
 "Distance" = "Távolság";
 "Distance To Arrival" = "Távolság az érkezésig";
+"Distance Remaining" = "Hátralévő távolság";
 "Jumps" = "Ugrások";
 "Fuel Left" = "Hátralévő üzemanyag";
 "Fuel Used" = "Felhasznált üzemanyag";
 "Refuel" = "Tankolás";
 "Neutron Star" = "Neutroncsillag";
-
-/* Route View window headers - Fleet Carrier */
-"Tritium in tank" = "Tritium a tartályban";
-"Tritium in market" = "Tritium a piacon";
 "Icy Ring" = "Jeges gyűrű";
 "Pristine" = "Érintetlen";
 "Restock Tritium" = "Tritium újratöltés";
-
-/* Route View window headers - Road to Riches */
 "Body Name" = "Égitest neve";
 "Body Subtype" = "Égitest altípus";
 "Is Terraformable" = "Terraformálható";
 "Estimated Scan Value" = "Becsült szkennelési érték";
 "Estimated Mapping Value" = "Becsült térképezési érték";
+"Route View" = "Útvonal nézet";
 
-/* Side-Kick.py: Label for fuel used in route */
-"Fuel Used" = "Felhasznált üzemanyag";
-
-/* Side-Kick.py: Label for fuel remaining in route */
-"Fuel Remaining" = "Hátralévő üzemanyag";
-
-/* Side-Kick.py: Label for number of jumps to waypoint */
-"Number of Jumps" = "Ugrások száma";
-
-/* Side-Kick.py: Urgent warning to restock tritium */
-"Restock Tritium Now" = "Tritium újratöltés most";
-
-/* Side-Kick.py: Warning when destination system is missing in route planner */
-"Please provide a destination system." = "Kérjük, adj meg egy célrendszert.";
-
-/* Side-Kick.py: Error message when route plotting fails */
-"Error while trying to plot a route, please try again." = "Hiba az útvonal tervezése során, kérjük próbáld újra.";
-
-/* message_dialog.py: Yes button in confirmation dialogs */
-"Yes" = "Igen";
-
-/* message_dialog.py: No button in confirmation dialogs */
-"No" = "Nem";
-
-/* message_dialog.py: OK button in dialogs */
-"OK" = "OK";
-
-/* message_dialog.py: Cancel button in dialogs - already defined in Side-Kick.py but also used here */
-/* "Cancel" = "Mégse"; */
-
-/* windows.py: Cargo Details window title */
-"Cargo Details" = "Rakomány részletek";
-
-/* windows.py: Message when cargo manager not available */
-"Cargo manager not available." = "Rakomány kezelő nem elérhető.";
-
-/* windows.py: Message when no cargo data available for carrier */
-"No cargo data available for" = "Nincs rakomány adat elérhető";
-
-/* windows.py: Cargo window column headers */
-"Cargo" = "Rakomány";
-"Quantity" = "Mennyiség";
-"Value" = "Érték";
-
-/* windows.py: Ships Details window title */
-"Ships Details" = "Hajók részletek";
-
-/* windows.py: Message when ships manager not available */
-"Ships manager not available." = "Hajók kezelő nem elérhető.";
-
-/* windows.py: Message when no ships data available for carrier */
-"No ships data available for" = "Nincs hajó adat elérhető";
-
-/* windows.py: Ships window column headers */
-"Ship" = "Hajó";
-"Ship Name" = "Hajó neve";
-/* "Last Updated" = "Utolsó frissítés"; */ /* Already defined in Fleet Carrier headers */
+/* sidekick/ui/update_prompt.py */
+"If you choose to install it, you will have to restart EDMC for it to take effect." = "Ha telepíteni szeretnéd, újra kell indítanod az EDMC-t, hogy érvénybe lépjen.";
+"New Side-Kick update available!" = "Új Side-Kick frissítés elérhető!";
+"Install?" = "Telepítés?";
+"Update installed. EDMC will now close." = "Frissítés telepítve. Az EDMC most bezáródik.";
+"Update failed. Check the EDMC log for details." = "A frissítés sikertelen. Részletek az EDMC naplójában.";
+"Downloading and installing update, please wait…" = "Frissítés letöltése és telepítése, kérjük várjon…";

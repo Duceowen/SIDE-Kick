@@ -4,6 +4,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.0
+
+### Fixed
+
+- **Wrong ship used for plotting**: Side-Kick picked the journal file by name, and logs from before 2022 sort after new ones. CMDRs who still had old logs could get the loadout of a ship from years ago.
+- **Range too high**: neutron routes used the journal's maximum range, which is for an almost empty tank and no cargo. The range is now worked out for a full tank and your current cargo.
+- **Cargo was always sent as 0** to the Exact Plotter.
+- **Wrong start system**: it could change to your fleet carrier's location, or to the next system while still charging a jump.
+- Spansh's error messages were reported as "timed out". Long neutron routes also gave up after 20 seconds; they now get 2 minutes.
+- "Remaining jumps" showed light years on neutron routes, and the next fuel stop was never shown on exact routes.
+- White boxes, lines and button borders on the dark theme. Window title bars are dark too on Windows 10 and 11.
+- Clicking a system in the route table opens Inara or EDSM, as the README always said.
+- The updater no longer offers a release older than the installed version.
+- Warnings from the plotters and the fuel alert now reach the EDMC log.
+
+### Changed
+
+- **Neutron boost is detected** from your drive: x6 for the MkII overcharge booster, x4 for the rest. The Overcharge setting is gone.
+- **The plotter hides when the ship has no fuel scoop.**
+- **One set of settings**: the Options button and the EDMC settings tab show the same values. The third set under "Plot options" is gone, and its Exact Plotter options moved to Options.
+- **Plot route** plots straight away. One plotter is always selected, and the choice is remembered. "Standard" is gone: it was the Neutron Plotter under another name.
+- Arriving at a later waypoint skips the ones in between.
+- New Options window with room to breathe, showing what was detected about your ship.
+- The code is reorganised (see Project Layout in the README) and the unused fleet carrier code is removed. The carrier functions in `sidekick.api` remain and return None, as before.
+
+---
+
 ## 2.0.1
 
 ### Changed
