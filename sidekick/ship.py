@@ -215,6 +215,17 @@ def jump_range(loadout, cargo=0, fuel=None):
     return (burn / p['fuel_multiplier']) ** (1 / p['fuel_power']) * p['optimal_mass'] / mass + p['range_boost']
 
 
+def full_jumps(loadout, fuel):
+    """How many full-range jumps `fuel` (t) is enough for, or None for unknown drives.
+
+    What is left after that still allows a shorter jump.
+    """
+    try:
+        return int(fuel / fuel_params(loadout)['max_fuel_per_jump'] + 1e-6)
+    except ShipError:
+        return None
+
+
 def _estimated_range(loadout, cargo):
     try:
         best = float(loadout.get('MaxJumpRange') or 0)

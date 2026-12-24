@@ -59,12 +59,14 @@ class Panel(tk.Frame):
         self.gauge_frame.columnconfigure(1, weight=1)
         self.gauge_range_lbl = tk.Label(self.gauge_frame)
         self.gauge_fuel_lbl = tk.Label(self.gauge_frame)
+        self.gauge_jumps_lbl = tk.Label(self.gauge_frame)
         self.fuel_bar = Bar(self.gauge_frame)
         self.no_scoop_lbl = set_role(tk.Label(self.gauge_frame), DIM)
         self.gauge_range_lbl.grid(row=0, column=0, sticky=tk.W)
         self.gauge_fuel_lbl.grid(row=0, column=1, sticky=tk.E)
         self.fuel_bar.grid(row=1, column=0, columnspan=2, sticky=tk.EW, pady=(2, 3))
-        self.no_scoop_lbl.grid(row=2, column=0, columnspan=2, sticky=tk.W)
+        self.gauge_jumps_lbl.grid(row=2, column=0, sticky=tk.W, padx=(0, 12))
+        self.no_scoop_lbl.grid(row=2, column=1, sticky=tk.E)
 
         wide = dict(column=0, columnspan=2, padx=4, sticky=tk.EW)
         self.route_frame.grid(row=0, pady=(4, 4), **wide)
@@ -95,7 +97,7 @@ class Panel(tk.Frame):
         # LANG: Shown on a waypoint where the route says to refuel
         self.refuel_lbl.configure(text=plugin_tl("Time to scoop some fuel"))
         # LANG: Shown under the fuel gauge when the ship has no fuel scoop
-        self.no_scoop_lbl.configure(text=plugin_tl("No fuel scoop fitted, plotting is off"))
+        self.no_scoop_lbl.configure(text=plugin_tl("No fuel scoop, plotting is off"))
         if not hasattr(self, '_tooltips'):
             self._tooltips = True
             # LANG: Exact Plotter button tooltip
@@ -170,6 +172,10 @@ class Panel(tk.Frame):
         # LANG: Label for the fuel left in the main tank
         self.gauge_fuel_lbl.configure(text=f"{plugin_tl('Fuel')}: {fuel:.1f} / {capacity:g} t" if known else '')
         _show(self.fuel_bar, known)
+        jumps = plugin.full_jumps_left()
+        # LANG: Number of full-range jumps the remaining fuel is enough for
+        self.gauge_jumps_lbl.configure(text=f"{plugin_tl('Full jumps left')}: {jumps}")
+        _show(self.gauge_jumps_lbl, jumps is not None)
         if known:
             self.fuel_bar.set(fuel / capacity, low=fuel < capacity * FUEL_WARN_PERCENT / 100)
 

@@ -40,6 +40,10 @@ class ShipTest(unittest.TestCase):
         self.assertLess(ship.jump_range(loadout(), fuel=1), ship.jump_range(loadout()))
         self.assertEqual(ship.jump_range(loadout(), fuel=0), 0)
 
+    def test_full_jumps(self):
+        self.assertEqual([ship.full_jumps(loadout(), fuel) for fuel in (32, 10, 9.9, 0)], [6, 2, 1, 0])
+        self.assertIsNone(ship.full_jumps(loadout(fsd='int_hyperdrive_new'), 32))
+
     def test_unknown_drive_falls_back_below_the_journal_maximum(self):
         self.assertTrue(0 < ship.jump_range(loadout(fsd='int_hyperdrive_new')) < 45)
 

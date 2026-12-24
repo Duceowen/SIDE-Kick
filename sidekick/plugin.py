@@ -140,6 +140,11 @@ class SideKick:
         # After a ship swap, the old reading can briefly be more than the new tank holds
         return (min(self.fuel, capacity) if self.fuel is not None and capacity else self.fuel), capacity
 
+    def full_jumps_left(self):
+        """Full-range jumps left in the main tank, or None while unknown."""
+        fuel, _capacity = self.fuel_level()
+        return ship.full_jumps(self.loadout, fuel) if self.loadout and fuel is not None else None
+
     def ship_summary(self):
         if not self.loadout:
             # LANG: Shown until the ship's loadout has been read from the journal
