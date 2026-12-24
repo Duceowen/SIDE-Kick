@@ -57,16 +57,18 @@ class Panel(tk.Frame):
         # Shown in place of the plotter when the ship has no fuel scoop
         self.gauge_frame = tk.Frame(self)
         self.gauge_frame.columnconfigure(1, weight=1)
+        self.gauge_name_lbl = tk.Label(self.gauge_frame)
         self.gauge_range_lbl = tk.Label(self.gauge_frame)
         self.gauge_fuel_lbl = tk.Label(self.gauge_frame)
         self.gauge_jumps_lbl = tk.Label(self.gauge_frame)
         self.fuel_bar = Bar(self.gauge_frame)
         self.no_scoop_lbl = set_role(tk.Label(self.gauge_frame), DIM)
-        self.gauge_range_lbl.grid(row=0, column=0, sticky=tk.W)
-        self.gauge_fuel_lbl.grid(row=0, column=1, sticky=tk.E)
-        self.fuel_bar.grid(row=1, column=0, columnspan=2, sticky=tk.EW, pady=(2, 3))
-        self.gauge_jumps_lbl.grid(row=2, column=0, sticky=tk.W, padx=(0, 12))
-        self.no_scoop_lbl.grid(row=2, column=1, sticky=tk.E)
+        self.gauge_name_lbl.grid(row=0, column=0, sticky=tk.W, padx=(0, 12))
+        self.gauge_range_lbl.grid(row=0, column=1, sticky=tk.E)
+        self.gauge_jumps_lbl.grid(row=1, column=0, sticky=tk.W, padx=(0, 12))
+        self.gauge_fuel_lbl.grid(row=1, column=1, sticky=tk.E)
+        self.fuel_bar.grid(row=2, column=0, columnspan=2, sticky=tk.EW, pady=(2, 3))
+        self.no_scoop_lbl.grid(row=3, column=0, columnspan=2, sticky=tk.W)
 
         wide = dict(column=0, columnspan=2, padx=4, sticky=tk.EW)
         self.route_frame.grid(row=0, pady=(4, 4), **wide)
@@ -164,13 +166,15 @@ class Panel(tk.Frame):
             _show(self.refuel_lbl, route.current.refuel and not plugin.route_finished)
 
     def refresh_gauge(self):
-        """Jump range and fuel. Called on every fuel change, so it only touches the gauge."""
+        """Ship name, jump range and fuel. Called on every fuel change, so it only touches the gauge."""
         plugin = self.plugin
+        self.gauge_name_lbl.configure(text=plugin.ship_name())
         self.gauge_range_lbl.configure(text=f"{plugin_tl('Range')}: {plugin.range_now():.2f} LY")
         fuel, capacity = plugin.fuel_level()
         known = fuel is not None and capacity
         # LANG: Label for the fuel left in the main tank
         self.gauge_fuel_lbl.configure(text=f"{plugin_tl('Fuel')}: {fuel:.1f} / {capacity:g} t" if known else '')
+        _show(self.gauge_fuel_lbl, known)
         _show(self.fuel_bar, known)
         jumps = plugin.full_jumps_left()
         # LANG: Number of full-range jumps the remaining fuel is enough for

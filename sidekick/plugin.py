@@ -6,6 +6,7 @@ import sys
 from tkinter import filedialog
 
 from config import config  # type: ignore
+from edmc_data import ship_name_map  # type: ignore
 from monitor import monitor  # type: ignore
 
 from . import _plugin_tl as plugin_tl
@@ -80,6 +81,8 @@ class SideKick:
 
         if ship.is_ship_loadout(entry):
             self.loadout = entry
+        elif event == 'SetUserShipName' and self.loadout and entry.get('ShipID') == self.loadout.get('ShipID'):
+            self.loadout = {**self.loadout, 'ShipName': entry.get('UserShipName')}
         if event in ('FSDJump', 'Location', 'SupercruiseExit'):
             self.fuel_alert.on_location(entry.get('StarSystem'), entry.get('StarClass'))
 
@@ -129,6 +132,13 @@ class SideKick:
     def jump_range(self):
         """Range used by the Neutron Plotter (LY): the manual override, or the ship's own. 0 if unknown."""
         return settings.range_override() or (ship.jump_range(self.loadout, self.cargo()) if self.loadout else 0)
+
+    def ship_name(self):
+        """The name the ship was given, or its type if it has none. '' while unknown."""
+        if not self.loadout:
+            return ''
+        ship_type = str(self.loadout.get('Ship', ''))
+        return str(self.loadout.get('ShipName') or '').strip() or ship_name_map.get(ship_type.lower(), ship_type)
 
     def range_now(self):
         """The ship's range (LY) with the fuel and cargo on board right now."""
