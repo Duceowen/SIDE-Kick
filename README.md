@@ -2,9 +2,9 @@
 
 Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC). Import a route from Spansh, or plot one from inside EDMC, then follow it jump by jump. The next waypoint is copied to your clipboard as you go, so you can paste it straight into the Galaxy Map.
 
-## Current Version: 2.1.0
+## Current Version: 2.1.1
 
-2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
+2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
 
 ---
 
@@ -26,7 +26,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 ## Installation
 
-1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_210.zip` (or the zip for the version you want).
+1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_211.zip` (or the zip for the version you want).
 2. **Create the plugin folder**: open EDMC, go to **Settings > Plugins** and click **Open**. In that folder, create a folder named `Side-Kick`.
 3. **Copy the files**: extract the zip and copy its contents into the `Side-Kick` folder. The folder should contain `load.py`, `sidekick/`, `L10n/`, `version.json` and so on, directly inside `Side-Kick`.
 4. **Restart EDMC**. Side-Kick appears in the plugin list and in the main window.

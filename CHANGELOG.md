@@ -4,6 +4,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.1
+
+### Fixed
+
+- **Panel changed size while EDMC started**: your ship is now read from the journal before the panel is built, instead of after it is on screen. If the disk is slow, the panel appears first and updates when the ship is known.
+
+---
+
 ## 2.1.0
 
 ### Fixed

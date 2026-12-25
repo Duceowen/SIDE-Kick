@@ -1,8 +1,10 @@
 """The plugin itself: holds the state, and connects EDMC's events, the plotters and the UI."""
 import json
 import os
+import queue
 import subprocess
 import sys
+import threading
 from tkinter import filedialog
 
 from config import config  # type: ignore
@@ -44,15 +46,21 @@ class SideKick:
         self.panel = None
         self.route_window = None
         self._options_window = None
+        # EDMC only passes on new events, so find out what ship we're in from the journal. Start now, so the
+        # answer is normally there before the panel is built and the panel doesn't change size on screen.
+        self._first_loadout = queue.Queue()
+        threading.Thread(target=self._read_first_loadout, daemon=True, name='Side-Kick loadout').start()
         self.fuel_alert = FuelAlert(lambda: ship.main_tank_capacity(self.loadout), lambda: self.route.fuel_stops())
 
     def create_panel(self, parent):
         self.panel = Panel(parent, self)
         self.route_window = RouteWindow(self.panel)
         self._load_saved_route()
-        self.refresh()
-        # EDMC only passes on new events, so find out what ship we're in from the journal
-        run_in_background(self.panel, self._read_loadout, self._loadout_found)
+        try:
+            self._loadout_found(*self._first_loadout.get(timeout=0.25))  # Also refreshes the panel
+        except queue.Empty:  # Slow disk: carry on, and update the panel when it's done
+            self.refresh()
+            run_in_background(self.panel, self._first_loadout.get, lambda result, error: self._loadout_found(*result))
         return self.panel
 
     def refresh(self):
@@ -103,6 +111,12 @@ class SideKick:
                 self.panel.refresh_gauge()
 
     #   -- Ship --
+
+    def _read_first_loadout(self):
+        try:
+            self._first_loadout.put((self._read_loadout(), None))
+        except Exception as e:
+            self._first_loadout.put((None, e))
 
     def _read_loadout(self):
         journal_dir = config.get_str('journaldir', default='') or getattr(config, 'default_journal_dir', '')
