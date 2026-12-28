@@ -39,7 +39,7 @@ class Panel(tk.Frame):
         self.destination = SystemEntry(self, plugin_tl("Destination"), on_submit=plugin.plot_route)
         self.exact_btn = BorderedButton(self, command=lambda: plugin.choose_plotter('exact'))
         self.neutron_btn = BorderedButton(self, command=lambda: plugin.choose_plotter('neutron'))
-        self.ship_lbl = set_role(tk.Label(self, anchor=tk.W), DIM)
+        self.ship_lbl = set_role(tk.Label(self, anchor=tk.W, width=1), DIM)  # width=1: never widens the window
         self.plot_btn = BorderedButton(self, command=plugin.plot_route)
 
         # Everything else
@@ -72,8 +72,6 @@ class Panel(tk.Frame):
         self.route_frame.grid(row=0, pady=(4, 4), **wide)
         self.from_lbl.grid(row=1, pady=(4, 0), **wide)
         self.destination.grid(row=2, pady=(2, 4), **wide)
-        self.destination.suggestions.grid(row=3, pady=(0, 4), **wide)
-        self.destination.hide_suggestions()
         self.exact_btn.grid(row=4, column=0, padx=(4, 2), pady=(0, 4), sticky=tk.EW)
         self.neutron_btn.grid(row=4, column=1, padx=(2, 4), pady=(0, 4), sticky=tk.EW)
         self.ship_lbl.grid(row=5, **wide)
@@ -144,7 +142,10 @@ class Panel(tk.Frame):
         # LANG: Label for the CMDR's current system, where the route starts
         # LANG: Shown when the CMDR's current system is not known
         self.from_lbl.configure(text=f"{plugin_tl('From:')} {plugin.current_system or plugin_tl('Unknown')}")
-        self.ship_lbl.configure(text=plugin.ship_summary())
+        # The progress message takes over an existing line, so the window doesn't grow and shrink with every plot
+        # LANG: Shown while a route is being calculated
+        self.ship_lbl.configure(text=plugin_tl("Calculating route. Long routes can take a few minutes.")
+                                if plugin.plotting else plugin.ship_summary())
         for button, name, label in ((self.exact_btn, 'exact', plugin_tl("Exact Plotter")),
                                     (self.neutron_btn, 'neutron', plugin_tl("Neutron Plotter"))):
             button.set(text=f"{'●' if plugin.plotter == name else '○'} {label}")

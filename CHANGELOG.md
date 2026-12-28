@@ -4,6 +4,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.2
+
+### Fixed
+
+- **EDMC window changed size while looking for a route**: system suggestions now drop down over the window instead of pushing it taller, and the "Calculating route" message uses the ship range line instead of adding its own.
+
+---
+
 ## 2.1.1
 
 ### Fixed

@@ -235,8 +235,7 @@ class SideKick:
 
         self.plotting = True
         self.panel.destination.set_error(False)
-        # LANG: Shown while a route is being calculated
-        self.panel.show_status(plugin_tl("Calculating route. Long routes can take a few minutes."))
+        self.panel.show_status('')
         self.refresh()
         run_in_background(self.panel, _work, self._plot_finished)
 

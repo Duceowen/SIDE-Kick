@@ -12,7 +12,7 @@ MAX_SUGGESTIONS = 8
 
 
 class SystemEntry(tk.Entry):
-    """System name entry. Suggestions appear in `self.suggestions`, a Listbox the owner must grid."""
+    """System name entry. Suggestions drop down over the window, so the window keeps its size."""
 
     def __init__(self, parent, placeholder, on_submit=None):
         self.var = tk.StringVar()
@@ -22,7 +22,12 @@ class SystemEntry(tk.Entry):
         self._error = False
         self._on_submit = on_submit
         self._pending = None
-        self.suggestions = tk.Listbox(parent, activestyle='none', exportselection=False)
+        self._popup = tk.Toplevel(self)
+        self._popup.withdraw()
+        self._popup.wm_overrideredirect(True)
+        self._popup.attributes('-topmost', True)
+        self.suggestions = tk.Listbox(self._popup, activestyle='none', exportselection=False)
+        self.suggestions.pack(fill=tk.BOTH, expand=True)
 
         self.menu = tk.Menu(self, tearoff=False)
         for label in ('Cut', 'Copy', 'Paste'):
@@ -37,7 +42,10 @@ class SystemEntry(tk.Entry):
         self.bind('<Up>', lambda _event: self._select(-1))
         self.bind('<Return>', self._submit)
         self.bind('<Escape>', lambda _event: self.hide_suggestions())
-        self.suggestions.bind('<ButtonRelease-1>', lambda _event: self._accept())
+        self.suggestions.bind('<Button-1>', self._clicked)
+        self._window = self.winfo_toplevel()
+        for event in ('<Configure>', '<Unmap>'):  # The list would stay behind when the window moves or closes
+            self._window.bind(event, self._window_changed, add='+')
         self._show_placeholder()
 
     #   -- Text and colour --
@@ -114,14 +122,31 @@ class SystemEntry(tk.Entry):
         self.suggestions.delete(0, tk.END)
         self.suggestions.insert(tk.END, *names)
         self.suggestions.configure(height=len(names))
-        self.suggestions.grid()
         apply_theme(self.suggestions)
+        self._popup.update_idletasks()
+        height = self.suggestions.winfo_reqheight()
+        y = self.winfo_rooty() + self.winfo_height()
+        if y + height > self.winfo_screenheight():  # No room below
+            y = self.winfo_rooty() - height
+        self._popup.wm_geometry(f"{self.winfo_width()}x{height}+{self.winfo_rootx()}+{y}")
+        self._popup.deiconify()
+        self._popup.lift()
 
     def hide_suggestions(self):
-        self.suggestions.grid_remove()
+        self._popup.withdraw()
+
+    def _window_changed(self, event):
+        if event.widget is self._window and self._popup.winfo_exists():
+            self.hide_suggestions()
+
+    def _clicked(self, event):
+        self.suggestions.selection_clear(0, tk.END)
+        self.suggestions.selection_set(self.suggestions.nearest(event.y))
+        self._accept()
+        return 'break'  # Keeps the focus in the entry
 
     def _select(self, step):
-        if self.suggestions.winfo_ismapped():
+        if self._popup.winfo_ismapped():
             current = self.suggestions.curselection()
             index = current[0] + step if current else 0
             index = max(0, min(index, self.suggestions.size() - 1))
@@ -140,5 +165,5 @@ class SystemEntry(tk.Entry):
         return bool(chosen)
 
     def _submit(self, _event):
-        if not (self.suggestions.winfo_ismapped() and self._accept()) and self._on_submit:
+        if not (self._popup.winfo_ismapped() and self._accept()) and self._on_submit:
             self._on_submit()
