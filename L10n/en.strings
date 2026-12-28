@@ -5,7 +5,7 @@
 "Yes" = "Yes";
 "No" = "No";
 "Current system unknown. Dock, undock or jump so EDMC knows where you are." = "Current system unknown. Dock, undock or jump so EDMC knows where you are.";
-"Calculating route. Long routes can take a few minutes." = "Calculating route. Long routes can take a few minutes.";
+"Calculating. This can take a few minutes." = "Calculating. This can take a few minutes.";
 "Are you sure you want to clear the current route?" = "Are you sure you want to clear the current route?";
 "Range" = "Range";
 "Supercharge" = "Supercharge";
@@ -63,10 +63,9 @@
 "Fuel" = "Fuel";
 "Plots every jump using your exact ship build and fuel. Only scoop at the marked fuel stops, or the route will no longer match your fuel." = "Plots every jump using your exact ship build and fuel. Only scoop at the marked fuel stops, or the route will no longer match your fuel.";
 "Plots from neutron star to neutron star using your ship's full-tank jump range." = "Plots from neutron star to neutron star using your ship's full-tank jump range.";
-"Calculating..." = "Calculating...";
+"Exact" = "Exact";
 "Plot route" = "Plot route";
-"From:" = "From:";
-"Unknown" = "Unknown";
+"Neutron" = "Neutron";
 "Next waypoint: " = "Next waypoint: ";
 
 /* sidekick/ui/route_window.py */

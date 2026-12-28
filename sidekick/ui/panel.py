@@ -35,22 +35,29 @@ class Panel(tk.Frame):
         self.refuel_lbl.grid(row=2, column=0, columnspan=3)
 
         # Plotting a new route
-        self.from_lbl = tk.Label(self, anchor=tk.W)
-        self.destination = SystemEntry(self, plugin_tl("Destination"), on_submit=plugin.plot_route)
-        self.exact_btn = BorderedButton(self, command=lambda: plugin.choose_plotter('exact'))
-        self.neutron_btn = BorderedButton(self, command=lambda: plugin.choose_plotter('neutron'))
+        self.search_frame = tk.Frame(self)
+        self.search_frame.columnconfigure(0, weight=1)
+        self.destination = SystemEntry(self.search_frame, plugin_tl("Destination"), on_submit=plugin.plot_route)
+        self.plot_btn = BorderedButton(self.search_frame, command=plugin.plot_route)
+        self.destination.grid(row=0, column=0, sticky=tk.NSEW)
+        self.plot_btn.grid(row=0, column=1, sticky=tk.NS, padx=(4, 0))
+        self.choices_frame = tk.Frame(self)
+        self.exact_btn = BorderedButton(self.choices_frame, command=lambda: plugin.choose_plotter('exact'))
+        self.neutron_btn = BorderedButton(self.choices_frame, command=lambda: plugin.choose_plotter('neutron'))
+        self.import_btn = BorderedButton(self.choices_frame, command=plugin.import_route)
+        self.options_btn = BorderedButton(self.choices_frame, command=plugin.open_options)
+        for column, button in enumerate((self.exact_btn, self.neutron_btn, self.import_btn, self.options_btn)):
+            button.grid(row=0, column=column, sticky=tk.EW, padx=(0 if column == 0 else 4, 0))
+            self.choices_frame.columnconfigure(column, weight=1)
         self.ship_lbl = set_role(tk.Label(self, anchor=tk.W, width=1), DIM)  # width=1: never widens the window
-        self.plot_btn = BorderedButton(self, command=plugin.plot_route)
 
-        # Everything else
+        # Buttons for the route being followed
         self.tools_frame = tk.Frame(self)
-        self.import_btn = BorderedButton(self.tools_frame, command=plugin.import_route)
         self.view_btn = BorderedButton(self.tools_frame, command=plugin.show_route_window)
         self.clear_btn = BorderedButton(self.tools_frame, command=plugin.ask_clear_route)
-        self.options_btn = BorderedButton(self.tools_frame, command=plugin.open_options)
-        for column, button in enumerate((self.import_btn, self.view_btn, self.clear_btn, self.options_btn)):
-            button.grid(row=0, column=column, sticky=tk.EW, padx=(0 if column == 0 else 4, 0))
-            self.tools_frame.columnconfigure(column, weight=1)
+        self.tools_frame.columnconfigure((0, 1), weight=1, uniform='tools')
+        self.view_btn.grid(row=0, column=0, sticky=tk.EW)
+        self.clear_btn.grid(row=0, column=1, sticky=tk.EW, padx=(4, 0))
 
         self.status_lbl = tk.Label(self, justify=tk.LEFT, wraplength=360)
 
@@ -70,12 +77,9 @@ class Panel(tk.Frame):
 
         wide = dict(column=0, columnspan=2, padx=4, sticky=tk.EW)
         self.route_frame.grid(row=0, pady=(4, 4), **wide)
-        self.from_lbl.grid(row=1, pady=(4, 0), **wide)
-        self.destination.grid(row=2, pady=(2, 4), **wide)
-        self.exact_btn.grid(row=4, column=0, padx=(4, 2), pady=(0, 4), sticky=tk.EW)
-        self.neutron_btn.grid(row=4, column=1, padx=(2, 4), pady=(0, 4), sticky=tk.EW)
-        self.ship_lbl.grid(row=5, **wide)
-        self.plot_btn.grid(row=6, pady=4, **wide)
+        self.search_frame.grid(row=1, pady=4, **wide)
+        self.choices_frame.grid(row=2, **wide)
+        self.ship_lbl.grid(row=3, pady=(0, 2), **wide)
         self.tools_frame.grid(row=7, pady=(0, 4), **wide)
         self.status_lbl.grid(row=8, **wide)
         self.gauge_frame.grid(row=9, pady=(2, 4), **wide)
@@ -128,33 +132,30 @@ class Panel(tk.Frame):
     def refresh(self):
         """Show the plugin's current state."""
         plugin, route = self.plugin, self.plugin.route
-        can_plot = plugin.has_fuel_scoop is not False  # None = loadout not known yet
+        has_scoop = plugin.has_fuel_scoop is not False  # None = loadout not known yet
+        can_plot = has_scoop and not route  # While following a route, the plotter only takes up space
 
         _show(self.route_frame, route)
-        _show(self.gauge_frame, not can_plot)
-        _show(self.tools_frame, can_plot or route)
-        for widget in (self.from_lbl, self.destination, self.exact_btn, self.neutron_btn, self.ship_lbl, self.plot_btn):
+        _show(self.gauge_frame, not has_scoop)
+        _show(self.tools_frame, route)
+        for widget in (self.search_frame, self.choices_frame, self.ship_lbl):
             _show(widget, can_plot)
         if not can_plot:
             self.destination.hide_suggestions()
+        if not has_scoop:
             self.refresh_gauge()
 
-        # LANG: Label for the CMDR's current system, where the route starts
-        # LANG: Shown when the CMDR's current system is not known
-        self.from_lbl.configure(text=f"{plugin_tl('From:')} {plugin.current_system or plugin_tl('Unknown')}")
         # The progress message takes over an existing line, so the window doesn't grow and shrink with every plot
         # LANG: Shown while a route is being calculated
-        self.ship_lbl.configure(text=plugin_tl("Calculating route. Long routes can take a few minutes.")
+        self.ship_lbl.configure(text=plugin_tl("Calculating. This can take a few minutes.")
                                 if plugin.plotting else plugin.ship_summary())
-        for button, name, label in ((self.exact_btn, 'exact', plugin_tl("Exact Plotter")),
-                                    (self.neutron_btn, 'neutron', plugin_tl("Neutron Plotter"))):
+        # LANG: Short name of the Exact Plotter, on its button
+        # LANG: Short name of the Neutron Plotter, on its button
+        for button, name, label in ((self.exact_btn, 'exact', plugin_tl("Exact")),
+                                    (self.neutron_btn, 'neutron', plugin_tl("Neutron"))):
             button.set(text=f"{'●' if plugin.plotter == name else '○'} {label}")
-        # LANG: Button text while a route is being calculated
         # LANG: Button that calculates a route
-        self.plot_btn.set(text=plugin_tl("Calculating...") if plugin.plotting else plugin_tl("Plot route"),
-                          state=tk.DISABLED if plugin.plotting else tk.NORMAL)
-        for button in (self.view_btn, self.clear_btn):
-            button.set(state=tk.NORMAL if route else tk.DISABLED)
+        self.plot_btn.set(text=plugin_tl("Plot route"), state=tk.DISABLED if plugin.plotting else tk.NORMAL)
 
         if route:
             # LANG: Label above the next system on the route

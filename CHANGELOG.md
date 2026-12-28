@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.1.3
+
+### Changed
+
+- **Smaller panel**: the plotter takes three lines instead of six. The destination and Plot route share a line, and the plotters are now labelled Exact and Neutron. The "From" line is gone, as EDMC already shows your system.
+- **Compact view while following a route**: only the route info, View route and Clear route are shown. Clear the route to plot or import another one.
+
+---
+
 ## 2.1.2
 
 ### Fixed

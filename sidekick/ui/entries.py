@@ -116,7 +116,7 @@ class SystemEntry(tk.Entry):
 
     def _show_suggestions(self, names):
         names = list(dict.fromkeys(names))[:MAX_SUGGESTIONS]
-        if not names or [n.lower() for n in names] == [self.text().lower()]:
+        if not self.winfo_ismapped() or not names or [n.lower() for n in names] == [self.text().lower()]:
             self.hide_suggestions()
             return
         self.suggestions.delete(0, tk.END)

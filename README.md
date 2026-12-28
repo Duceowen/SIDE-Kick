@@ -2,9 +2,9 @@
 
 Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC). Import a route from Spansh, or plot one from inside EDMC, then follow it jump by jump. The next waypoint is copied to your clipboard as you go, so you can paste it straight into the Galaxy Map.
 
-## Current Version: 2.1.2
+## Current Version: 2.1.3
 
-2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
+2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
 
 ---
 
@@ -26,7 +26,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 ## Installation
 
-1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_212.zip` (or the zip for the version you want).
+1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_213.zip` (or the zip for the version you want).
 2. **Create the plugin folder**: open EDMC, go to **Settings > Plugins** and click **Open**. In that folder, create a folder named `Side-Kick`.
 3. **Copy the files**: extract the zip and copy its contents into the `Side-Kick` folder. The folder should contain `load.py`, `sidekick/`, `L10n/`, `version.json` and so on, directly inside `Side-Kick`.
 4. **Restart EDMC**. Side-Kick appears in the plugin list and in the main window.
@@ -44,10 +44,12 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 ### Plotting a route
 
 1. Enter a destination. Your current system is the start.
-2. Pick the **Neutron Plotter** (one waypoint per neutron star) or the **Exact Plotter** (every jump, using your full ship build).
+2. Pick **Neutron** (the Neutron Plotter: one waypoint per neutron star) or **Exact** (the Exact Plotter: every jump, using your full ship build).
 3. Click **Plot route**.
 
-The line above the button shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
+While you follow a route, the plotter is hidden to save space. Click **Clear route** to plot or import another one.
+
+The line below the buttons shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
 
 A ship without a fuel scoop can't follow these routes, so the plotter is swapped for a small gauge: your jump range right now, the fuel left, a fuel bar that turns red below 25%, and how many full-range jumps the tank still holds.
 
