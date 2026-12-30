@@ -42,6 +42,12 @@ def open_options_window(parent, ship_facts, on_saved):
         set_role(tk.Label(frame, text=label), DIM).grid(row=row, column=0, sticky=tk.W, pady=2, padx=(0, 24))
         tk.Label(frame, text=value).grid(row=row, column=1, sticky=tk.W, pady=2)
 
+    # LANG: Heading for the options that apply to every route
+    _heading(plugin_tl("All routes"))
+    for name, label in settings.route_fields():
+        tk.Checkbutton(frame, text=label, variable=form.vars[name], anchor=tk.W, bd=0).grid(
+            row=next(rows), columnspan=2, sticky=tk.W, pady=3)
+
     _heading(plugin_tl("Neutron Plotter"))
     for name, label in settings.neutron_fields():
         row = next(rows)
@@ -88,6 +94,11 @@ def build_settings_tab(parent, version):
     _wide(nb.Label(frame, text=f"Side-Kick {version}"))
     # LANG: Settings tab, says that the Options window shows the same settings
     _wide(nb.Label(frame, text=plugin_tl("These are the same settings as the Options button in the main window.")))
+
+    ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=next(rows), columnspan=2, padx=padx, pady=8, sticky=tk.EW)
+    _wide(nb.Label(frame, text=plugin_tl("All routes")))
+    for name, label in settings.route_fields():
+        _wide(nb.Checkbutton(frame, text=label, variable=form.vars[name]))
 
     ttk.Separator(frame, orient=tk.HORIZONTAL).grid(row=next(rows), columnspan=2, padx=padx, pady=8, sticky=tk.EW)
     # LANG: Settings heading for Neutron Plotter options

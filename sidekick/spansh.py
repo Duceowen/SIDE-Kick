@@ -17,9 +17,11 @@ NEUTRON_ROUTE_URL = "https://spansh.co.uk/api/route"
 EXACT_ROUTE_URL = "https://spansh.co.uk/api/generic/route"
 RESULTS_URL = "https://spansh.co.uk/api/results/{job}"
 SYSTEMS_URL = "https://spansh.co.uk/api/systems"
+SEARCH_URL = "https://spansh.co.uk/api/systems/search"
 
 NEUTRON_MAX_WAIT = 120  # seconds
 EXACT_MAX_WAIT = 240    # the exact plotter can take 2-3 minutes for long routes
+DETOUR_MAX_WAIT = 90    # one leg of a route
 POLL_INTERVAL = 2
 
 
@@ -85,6 +87,16 @@ def _calculate(url, max_wait, **request):
     raise PlotError(f"Spansh is still calculating after {max_wait // 60} minutes. It may be busy; try again later.")
 
 
+def _route(systems, records):
+    """A Route from `records`, with the positions Spansh gave for the same `systems`."""
+    route = Route.from_records(records)
+    if len(route) == len(systems):
+        for waypoint, system in zip(route.waypoints, systems):
+            if None not in (system.get('x'), system.get('y'), system.get('z')):
+                waypoint.position = (system['x'], system['y'], system['z'])
+    return route
+
+
 def plot_neutron(source, destination, range_ly, multiplier, efficiency):
     """Neutron Plotter: one waypoint per neutron star."""
     result = _calculate(NEUTRON_ROUTE_URL, NEUTRON_MAX_WAIT, params={
@@ -97,7 +109,7 @@ def plot_neutron(source, destination, range_ly, multiplier, efficiency):
     waypoints = result.get('system_jumps') or []
     if not waypoints:
         raise PlotError("No route found between those systems.")
-    return Route.from_records([{
+    return _route(waypoints, [{
         'System Name': w.get('system', ''),
         'Distance To Arrival': w.get('distance_jumped', ''),
         'Distance Remaining': w.get('distance_left', ''),
@@ -127,16 +139,16 @@ def _ship_build(loadout):
     return json.dumps([{'header': {'appName': 'Side-Kick', 'appVersion': '1'}, 'data': data}], separators=(',', ':'))
 
 
-def plot_exact(source, destination, loadout, options, cargo):
+def plot_exact(source, destination, loadout, options, cargo, max_wait=EXACT_MAX_WAIT):
     """Exact Plotter: one waypoint per jump, using the full ship build. `options` maps Spansh field to bool."""
     try:
         form = exact_form(source, destination, loadout, options, cargo)
     except ship.ShipError as e:
         raise PlotError(str(e))
-    jumps = _calculate(EXACT_ROUTE_URL, EXACT_MAX_WAIT, data=form).get('jumps') or []
+    jumps = _calculate(EXACT_ROUTE_URL, max_wait, data=form).get('jumps') or []
     if not jumps:
         raise PlotError("No exact route found between those systems.")
-    return Route.from_records([{
+    return _route(jumps, [{
         'System Name': hop.get('name', ''),
         'Distance To Arrival': hop.get('distance', 0) if index else '',
         'Distance Remaining': hop.get('distance_to_destination', 0),
@@ -144,6 +156,33 @@ def plot_exact(source, destination, loadout, options, cargo):
         'Refuel': 'Yes' if hop.get('must_refuel') else 'No',
         'Jumps': 1 if index else 0,
     } for index, hop in enumerate(jumps)])
+
+
+def plot_detour(start, end, loadout, cargo):
+    """The jumps between two waypoints of a neutron route. The Exact Plotter keeps out of locked regions."""
+    return plot_exact(start.system, end.system, loadout, {
+        'use_supercharge': False,
+        'is_supercharged': start.get('neutron star') == 'Yes',
+        'refuel_every_scoopable': False, 'exclude_secondary': False,
+        'use_injections_when_required': False, 'use_injections': False,
+    }, cargo, max_wait=DETOUR_MAX_WAIT)
+
+
+def permit_systems():
+    """{name: (x, y, z, can the permit be earned)} of every system that needs a permit."""
+    session, systems, page, total = _session(), {}, 0, 1
+    while page * 500 < total:
+        response = session.post(SEARCH_URL, timeout=20, json={
+            'filters': {'needs_permit': {'value': True}}, 'size': 500, 'page': page, 'sort': []})
+        response.raise_for_status()
+        data = response.json()
+        total = data['count']
+        for system in data['results']:
+            systems[system['name']] = (system['x'], system['y'], system['z'], bool(system.get('known_permit')))
+        page += 1
+    if len(systems) < total * 0.95:  # Some share a name, but never this many
+        raise ValueError(f"incomplete permit list: {len(systems)} of {total}")
+    return systems
 
 
 def find_systems(text):

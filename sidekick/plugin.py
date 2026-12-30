@@ -15,6 +15,7 @@ from . import settings, ship, spansh
 from .background import run_in_background
 from .fuel_alert import FuelAlert
 from .log import logger
+from .permits import LockedSystems, detour
 from .route import Route
 from .ui.dialogs import askyesno
 from .ui.options_window import open_options_window
@@ -34,6 +35,7 @@ class SideKick:
             self.plugin_version = str(json.load(fh))
         self.route_path = os.path.join(plugin_dir, 'route.csv')
         self.offset_path = os.path.join(plugin_dir, 'offset')
+        self.locked = LockedSystems(os.path.join(plugin_dir, 'permits.json'), spansh.permit_systems)
 
         self.route = Route()
         self.loadout = None          # Latest 'Loadout' journal event
@@ -233,13 +235,67 @@ class SideKick:
             def _work():
                 return spansh.plot_neutron(source, destination, range_ly, multiplier, efficiency)
 
-        self.plotting = True
         self.panel.destination.set_error(False)
+        self._get_route(_work, lambda start, end: spansh.plot_detour(start, end, loadout, cargo))
+
+    def _get_route(self, work, plot_leg=None):
+        """Run work() in the background and follow the route it returns, kept out of permit-locked systems.
+
+        plot_leg(start, end) plots one leg again, jump by jump.
+        """
+        skip = settings.skip_locked()
+        self.plotting = True
         self.panel.show_status('')
         self.refresh()
-        run_in_background(self.panel, _work, self._plot_finished)
+        run_in_background(self.panel, lambda: self._check_permits(work(), skip, plot_leg), self._plot_finished)
 
-    def _plot_finished(self, route, error):
+    def _check_permits(self, route, skip, plot_leg):
+        """(route, what was found or None if it could not be checked). Runs in the worker thread."""
+        found = {'removed': [], 'detours': 0, 'crossing': [], 'destination': ''}
+        if not skip:
+            return route, found
+        try:
+            locked = self.locked.get()
+        except Exception as e:
+            logger.warning(f"Could not get the permit list: {e}")
+            return route, None
+        if plot_leg:
+            found['detours'], found['crossing'] = detour(route, locked, plot_leg)
+        found['removed'] = route.remove_systems(locked)
+        if route.waypoints[-1].system.lower() in locked:
+            found['destination'] = route.waypoints[-1].system
+        logger.info(f"Permit check: {found}")
+        return route, found
+
+    @staticmethod
+    def _permit_message(route, found):
+        """What the CMDR should know about permits on this route. Empty when there is nothing."""
+        if found is None:
+            # LANG: Shown when the list of permit-locked systems could not be downloaded
+            return plugin_tl("Couldn't check this route for permit-locked systems.")
+        removed, destination = found['removed'], found['destination']
+        lines = []
+        if removed:
+            names = ', '.join(removed[:5]) + (f" +{len(removed) - 5}" if len(removed) > 5 else '')
+            # LANG: Followed by the names of the systems that were left out of the route
+            lines.append(f"{plugin_tl('Permit-locked systems skipped')}: {names}")
+            # LANG: Shown when permit-locked systems were left out of a route
+            lines.append(plugin_tl("Let the Galaxy Map plot the way past them. It can take extra jumps."))
+            if 'Refuel' in route.columns:
+                # LANG: Shown when permit-locked systems were left out of a route with fuel stops
+                lines.append(plugin_tl("Keep your tank full there, as the fuel stops no longer match exactly."))
+        if found['detours']:
+            # LANG: Shown when part of a neutron route was plotted again
+            lines.append(plugin_tl("Part of this route is listed jump by jump, to go around permit-locked space."))
+        for start, end in found['crossing'][:2]:
+            # LANG: Shown when no way around locked space was found, followed by two system names
+            lines.append(f"{plugin_tl('Permit-locked space on the way')}: {start} → {end}")
+        if destination:
+            # LANG: Shown when the destination is permit-locked, after its name
+            lines.append(f"{destination}: {plugin_tl('this system needs a permit.')}")
+        return '\n'.join(lines)
+
+    def _plot_finished(self, result, error):
         self.plotting = False
         if error:
             if not isinstance(error, spansh.PlotError):
@@ -251,8 +307,8 @@ class SideKick:
             self.panel.show_status(str(error), error=True)
             self.refresh()
             return
-        self.panel.show_status('')
-        self._start_route(route)
+        self.panel.show_status(self._permit_message(*result))
+        self._start_route(result[0])
 
     #   -- Route --
 
@@ -278,8 +334,7 @@ class SideKick:
             # LANG: Shown when an imported file could not be read
             self.panel.show_status(plugin_tl("No route found in that file."), error=True)
             return
-        self.panel.show_status('')
-        self._start_route(route)
+        self._get_route(lambda: route)
 
     def step_route(self, step):
         self.route.move(step)
@@ -328,6 +383,7 @@ class SideKick:
         # LANG: Confirmation dialog for clearing route
         if askyesno(self.panel, "Side-Kick", plugin_tl("Are you sure you want to clear the current route?")):
             self.route = Route()
+            self.panel.show_status('')
             self.save_route()
             self.refresh()
 

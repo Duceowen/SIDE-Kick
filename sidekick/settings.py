@@ -11,6 +11,7 @@ from . import _plugin_tl as plugin_tl
 
 EFFICIENCY_KEY = 'sidekick_efficiency'       # 1-100
 RANGE_KEY = 'sidekick_neutron_range'         # LY, blank = use the ship's own range
+SKIP_LOCKED_KEY = 'sidekick_skip_locked'     # leave permit-locked systems out of routes
 PLOTTER_KEY = 'sidekick_plotter'             # 'neutron' or 'exact'
 
 DEFAULT_EFFICIENCY = 60
@@ -29,6 +30,14 @@ def neutron_fields():
 def range_hint():
     # LANG: Explains the manual jump range setting
     return plugin_tl("Leave blank to use your ship's own range.")
+
+
+def route_fields():
+    """(name, label) of the checkboxes that apply to every route."""
+    return [
+        # LANG: Option to leave out systems that need a permit
+        ('skip_locked', plugin_tl("Skip permit-locked systems")),
+    ]
 
 
 # Spansh form field -> (config key, default)
@@ -82,6 +91,10 @@ def exact_options():
     return {name: config.get_bool(key, default=default) for name, (key, default) in _EXACT_KEYS.items()}
 
 
+def skip_locked():
+    return config.get_bool(SKIP_LOCKED_KEY, default=True)
+
+
 def plotter():
     return 'exact' if config.get_str(PLOTTER_KEY, default='') == 'exact' else 'neutron'
 
@@ -100,6 +113,7 @@ class SettingsForm:
         self.vars = {
             'efficiency': tk.StringVar(value=str(efficiency())),
             'range': tk.StringVar(value=f"{manual:g}" if manual else ''),
+            'skip_locked': tk.BooleanVar(value=skip_locked()),
         }
         for name, value in exact_options().items():
             self.vars[name] = tk.BooleanVar(value=value)
@@ -135,6 +149,8 @@ class SettingsForm:
                     problems.append(plugin_tl("Jump range must be a positive number of light years."))
                     continue
                 config.set(RANGE_KEY, text)
+            elif name == 'skip_locked':
+                config.set(SKIP_LOCKED_KEY, value)
             else:
                 config.set(_EXACT_KEYS[name][0], value)
             self._loaded[name] = value

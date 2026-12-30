@@ -14,7 +14,7 @@ _package = types.ModuleType('sidekick')
 _package.__path__ = [os.path.join(ROOT, 'sidekick')]
 sys.modules['sidekick'] = _package
 
-from sidekick import ship  # noqa: E402
+from sidekick import permits, ship  # noqa: E402
 from sidekick.route import Route  # noqa: E402
 
 MKII = 'int_hyperdrive_overcharge_size8_class5_overchargebooster_mkii'
@@ -113,6 +113,92 @@ class RouteTest(unittest.TestCase):
     def test_not_a_route(self):
         with self.assertRaises(ValueError):
             self.load('a,b\n1,2\n')
+
+
+def plotted(*rows):
+    """A neutron route from (system, jumps, distance remaining, position)."""
+    route = Route.from_records([{'System Name': name, 'Distance To Arrival': 10 * jumps, 'Distance Remaining': left,
+                                 'Neutron Star': 'No', 'Jumps': jumps} for name, jumps, left, _ in rows])
+    for waypoint, (_, _, _, position) in zip(route.waypoints, rows):
+        waypoint.position = position
+    return route
+
+
+class PermitTest(unittest.TestCase):
+    LOCKED = {'wall': (500, 5, 0, False), 'facece': (100, 0, 0, True)}
+
+    def test_locked_stops_are_taken_out(self):
+        route = plotted(('Lave', 0, 60, None), ('A', 1, 50, None), ('Facece', 1, 40, None), ('Wall', 2, 20, None),
+                        ('B', 1, 10, None), ('Achenar', 1, 0, None))
+        self.assertEqual(route.remove_systems({'facece', 'wall', 'elsewhere'}), ['Facece', 'Wall'])
+        self.assertEqual([w.system for w in route.waypoints], ['Lave', 'A', 'B', 'Achenar'])
+        self.assertEqual((route.jumps_left, route.waypoints[2].jumps, route.waypoints[2].distance), (6, 4, 40))
+
+    def test_locked_start_and_destination_stay(self):
+        route = plotted(('Wall', 0, 10, None), ('A', 1, 5, None), ('Facece', 1, 0, None))
+        self.assertEqual(route.remove_systems(self.LOCKED), [])
+        self.assertEqual(len(route), 3)
+
+    def test_which_legs_cross_a_locked_region(self):
+        crosses = lambda start, end: permits.crosses_locked_region(start, end, self.LOCKED)
+        self.assertTrue(crosses((0, 0, 0), (1000, 0, 0)))
+        self.assertFalse(crosses((0, 100, 0), (1000, 100, 0)))  # Passes well clear of it
+        self.assertFalse(crosses((0, 0, 0), (400, 0, 0)))       # Ends before it, and passes only Facece
+        self.assertFalse(crosses((0, 0, 0), (0, 0, 0)))
+
+    def test_detour_fills_in_the_leg(self):
+        route = plotted(('Sol', 0, 1500, (-500, 0, 0)), ('N1', 3, 1000, (0, 0, 0)), ('N2', 6, 200, (1000, 0, 0)),
+                        ('End', 2, 0, (1000, 200, 0)))
+        leg = Route.from_records([
+            {'System Name': name, 'Distance To Arrival': 400, 'Distance Remaining': left, 'Neutron Star': 'No',
+             'Refuel': refuel, 'Jumps': jumps}
+            for name, left, refuel, jumps in (('N1', 1000, 'No', 0), ('X', 700, 'Yes', 1), ('Y', 300, 'No', 1),
+                                              ('N2', 0, 'No', 1))])
+        asked = []
+        result = permits.detour(route, self.LOCKED, lambda a, b: asked.append((a.system, b.system)) or leg)
+        self.assertEqual((result, asked), ((1, []), [('N1', 'N2')]))
+        self.assertEqual([(w.system, w.jumps, w.distance_remaining) for w in route.waypoints],
+                         [('Sol', 0, 1500), ('N1', 3, 1000), ('X', 1, 900), ('Y', 1, 500), ('N2', 1, 200),
+                          ('End', 2, 0)])
+        self.assertEqual(route.jumps_to_fuel_stop(), 4)
+        with tempfile.TemporaryDirectory() as folder:  # Survives closing EDMC
+            path = os.path.join(folder, 'route.csv')
+            route.save(path)
+            again = Route.load(path)
+        self.assertEqual((again.legacy_rows(), again.fuel_stops()), (route.legacy_rows(), route.fuel_stops()))
+
+    def test_detour_that_fails_keeps_the_leg(self):
+        route = plotted(('N1', 0, 1000, (0, 0, 0)), ('N2', 6, 0, (1000, 0, 0)))
+
+        def _fail(_start, _end):
+            raise OSError('offline')
+        with self.assertLogs(permits.logger, 'WARNING'):
+            self.assertEqual(permits.detour(route, self.LOCKED, _fail), (0, [('N1', 'N2')]))
+        self.assertEqual(route.jumps_left, 6)
+
+    def test_list_is_kept_and_an_old_one_still_works_offline(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path, calls = os.path.join(folder, 'permits.json'), []
+
+            def _fetch():
+                calls.append(1)
+                if len(calls) > 1:
+                    raise OSError('offline')
+                return {'Sol': (0, 0, 0, True)}
+            systems = permits.LockedSystems(path, _fetch)
+            self.assertEqual(list(systems.get()), ['sol'])
+            self.assertEqual((list(systems.get()), len(calls)), (['sol'], 1))
+            with open(path, encoding='utf-8') as fh:
+                data = json.load(fh)
+            data['saved'] = 0
+            with open(path, 'w', encoding='utf-8') as fh:
+                json.dump(data, fh)
+            with self.assertLogs(permits.logger, 'WARNING'):
+                self.assertEqual((list(systems.get()), len(calls)), (['sol'], 2))
+            with open(path, 'w', encoding='utf-8') as fh:
+                fh.write('{')
+            with self.assertRaises(OSError):
+                systems.get()
 
 
 if __name__ == '__main__':

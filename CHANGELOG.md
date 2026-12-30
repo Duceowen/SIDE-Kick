@@ -4,6 +4,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.0
+
+### Fixed
+
+- **Routes through permit-locked space**: the Neutron Plotter only lists the neutron stars, so the way between two of them could cross a locked region, for example near the Running Man and Witch Head nebulas. Side-Kick now plots those parts again jump by jump, around the locked region. This can add half a minute.
+
+### Added
+
+- **Skip permit-locked systems**: an option, on by default. Stops that need a permit are left out of plotted and imported routes, and Side-Kick tells you which ones. It also warns you when the destination needs a permit.
+
+---
+
 ## 2.1.3
 
 ### Changed

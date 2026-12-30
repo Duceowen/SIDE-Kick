@@ -2,9 +2,9 @@
 
 Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC). Import a route from Spansh, or plot one from inside EDMC, then follow it jump by jump. The next waypoint is copied to your clipboard as you go, so you can paste it straight into the Galaxy Map.
 
-## Current Version: 2.1.3
+## Current Version: 2.2.0
 
-2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
+2.2.0 keeps routes out of permit-locked systems. 2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
 
 ---
 
@@ -12,6 +12,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 - **Import routes from Spansh**: import the CSV from the [Spansh Plotter](https://spansh.co.uk/plotter). Side-Kick detects the route type (Galaxy, Neutron, Road to Riches and others) and loads it.
 - **Plot routes inside EDMC**: plot a Neutron or Exact route. Jump range, cargo, neutron boost (x4 or x6) and fuel data come from your ship.
+- **Avoids permit-locked systems**: locked stops are left out, and neutron routes are taken around locked regions such as Col 70 Sector.
 - **Waypoint tracking**: the plugin finds your current system and sets the next waypoint, with previous and next buttons to step through the route.
 - **Clipboard copy**: the next waypoint is copied to the clipboard when you reach each system. Click the waypoint button to copy it again.
 - **Route window**: view the whole route in a table. System names link to Inara.cz and EDSM.net, and the current waypoint is highlighted.
@@ -26,7 +27,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 ## Installation
 
-1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_213.zip` (or the zip for the version you want).
+1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_220.zip` (or the zip for the version you want).
 2. **Create the plugin folder**: open EDMC, go to **Settings > Plugins** and click **Open**. In that folder, create a folder named `Side-Kick`.
 3. **Copy the files**: extract the zip and copy its contents into the `Side-Kick` folder. The folder should contain `load.py`, `sidekick/`, `L10n/`, `version.json` and so on, directly inside `Side-Kick`.
 4. **Restart EDMC**. Side-Kick appears in the plugin list and in the main window.
@@ -59,6 +60,7 @@ The **Options** button and **EDMC Settings > Plugins > Side-Kick** show the same
 
 | Setting | What it does |
 | --- | --- |
+| Skip permit-locked systems | All routes: leave out stops that need a permit, and go around locked regions. On by default. Imported routes only have locked stops left out. |
 | Efficiency (%) | Neutron Plotter: how far off the direct line to go for neutron stars, 1 to 100. Default 60. |
 | Range override (LY) | Neutron Plotter: use this range instead of your ship's. Leave blank normally. |
 | Use neutron supercharge | Exact Plotter: boost at neutron stars. On by default. |
@@ -147,6 +149,7 @@ sidekick/
   plugin.py          The plugin: state, and what each button and journal event does
   ship.py            Range, neutron boost and fuel scoop from the ship loadout
   spansh.py          Talks to spansh.co.uk
+  permits.py         Which systems are permit-locked, and the way around them
   route.py           Loading, saving and following a route
   settings.py        Every setting, in one place
   fuel_alert.py      The "Scoop Fuel Now" warning

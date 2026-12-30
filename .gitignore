@@ -7,6 +7,8 @@ __pycache__/
 # EDMC plugin runtime/data (local state)
 route.csv
 offset
+permits.json
+permits.json.new
 
 # OS/editor
 .DS_Store

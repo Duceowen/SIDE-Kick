@@ -15,6 +15,13 @@
 "Please provide a destination system." = "Please provide a destination system.";
 "Error while trying to plot a route, please try again." = "Error while trying to plot a route, please try again.";
 "No route found in that file." = "No route found in that file.";
+"Couldn't check this route for permit-locked systems." = "Couldn't check this route for permit-locked systems.";
+"Permit-locked systems skipped" = "Permit-locked systems skipped";
+"Let the Galaxy Map plot the way past them. It can take extra jumps." = "Let the Galaxy Map plot the way past them. It can take extra jumps.";
+"Keep your tank full there, as the fuel stops no longer match exactly." = "Keep your tank full there, as the fuel stops no longer match exactly.";
+"Part of this route is listed jump by jump, to go around permit-locked space." = "Part of this route is listed jump by jump, to go around permit-locked space.";
+"Permit-locked space on the way" = "Permit-locked space on the way";
+"this system needs a permit." = "this system needs a permit.";
 "Finished" = "Finished";
 "Start of the journey" = "Start of the journey";
 "manual" = "manual";
@@ -26,6 +33,7 @@
 "Couldn't work out your jump range. Set a range override in Options." = "Couldn't work out your jump range. Set a range override in Options.";
 
 /* sidekick/settings.py */
+"Skip permit-locked systems" = "Skip permit-locked systems";
 "Leave blank to use your ship's own range." = "Leave blank to use your ship's own range.";
 "Efficiency (%)" = "Efficiency (%)";
 "Range override (LY)" = "Range override (LY)";
@@ -42,6 +50,7 @@
 "OK" = "OK";
 
 /* sidekick/ui/options_window.py */
+"All routes" = "All routes";
 "Side-Kick Options" = "Side-Kick Options";
 "Your ship" = "Your ship";
 "Neutron Plotter" = "Neutron Plotter";

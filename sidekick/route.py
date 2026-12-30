@@ -33,6 +33,7 @@ class Waypoint:
         self.data = data
         self.system = system
         self.jumps = jumps  # jumps needed to get here from the previous row
+        self.position = None  # (x, y, z) right after plotting. Not saved
 
     def get(self, *columns):
         for column in columns:
@@ -125,6 +126,53 @@ class Route:
             writer.writerow(self.columns)
             for w in self.waypoints:
                 writer.writerow([w.data.get(c.lower(), '') for c in self.columns])
+
+    def remove_systems(self, names):
+        """Take these systems (lowercase names) out of the route, and return the ones that were in it.
+
+        The first and last system always stay. The leg after a gap gets the jumps and distance of the one before it.
+        """
+        ends = {w.system.lower() for w in self.waypoints[:1] + self.waypoints[-1:]}
+        names = set(names) - ends
+        kept, removed, jumps, distance = [], [], 0, 0
+        for w in self.waypoints:
+            if w.system.lower() in names:
+                if w.system not in removed:
+                    removed.append(w.system)
+                jumps += w.jumps
+                distance += w.distance or 0
+                continue
+            if jumps and 'jumps' in w.data:
+                w.jumps += jumps
+                w.data['jumps'] = str(w.jumps)
+            if distance:
+                column = 'distance to arrival' if 'distance to arrival' in w.data else 'distance'
+                w.data[column] = _round_up(distance + (w.distance or 0))
+            jumps = distance = 0
+            kept.append(w)
+        self.waypoints = kept
+        self.set_offset(self.offset)
+        return removed
+
+    def replace_leg(self, index, leg):
+        """Fly to waypoint `index` by way of `leg`, a route from the waypoint before it. Returns the rows it took."""
+        end = self.waypoints[index]
+        for column in leg.columns:
+            if column not in self.columns:
+                self.columns.append(column)
+                for w in self.waypoints:
+                    w.data[column.lower()] = ''
+        between, last = leg.waypoints[1:-1], leg.waypoints[-1]
+        for w in between:  # Counted to the end of the leg, not to the destination
+            w.data['distance remaining'] = _round_up((w.distance_remaining or 0) + (end.distance_remaining or 0))
+        start = self.waypoints[index - 1]
+        if leg.waypoints[0].refuel:
+            start.data['refuel'] = 'Yes'
+        for column in ('jumps', 'distance to arrival', 'refuel'):
+            end.data[column] = last.data.get(column, '')
+        end.jumps = last.jumps
+        self.waypoints[index:index] = between
+        return len(between) + 1
 
     #   -- Position --
 
