@@ -1,62 +1,40 @@
 # Side-Kick
 
-Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC). Import a route from Spansh, or plot one from inside EDMC, then follow it jump by jump. The next waypoint is copied to your clipboard as you go, so you can paste it straight into the Galaxy Map.
+**[Download the latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest)**
 
-## Current Version: 2.2.0
+Plot a route inside EDMC and follow it jump by jump. Each next system is copied for you, ready to paste into the Galaxy Map. A plugin for [EDMC](https://github.com/EDCD/EDMarketConnector).
 
-2.2.0 has a new look, and keeps routes out of permit-locked systems. 2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
+| Plot | Follow |
+|:---:|:---:|
+| <img src="docs/plot.png" width="400" alt="Plotting a route"> | <img src="docs/route.png" width="400" alt="Following a route"> |
 
----
+## Install
 
-## Features
+1. Download the zip from the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest).
+2. In EDMC, go to **File > Settings > Plugins** and click **Open** to see your plugins folder.
+3. Make a folder there called `Side-Kick` and put everything from the zip in it.
+4. Restart EDMC.
 
-- **Import routes from Spansh**: import the CSV from the [Spansh Plotter](https://spansh.co.uk/plotter). Side-Kick detects the route type (Galaxy, Neutron, Road to Riches and others) and loads it.
-- **Plot routes inside EDMC**: plot a Neutron or Exact route. Jump range, cargo, neutron boost (x4 or x6) and fuel data come from your ship.
-- **Avoids permit-locked systems**: locked stops are left out, and neutron routes are taken around locked regions such as Col 70 Sector.
-- **Waypoint tracking**: the plugin finds your current system and sets the next waypoint, with previous and next buttons to step through the route.
-- **Clipboard copy**: the next waypoint is copied to the clipboard when you reach each system. Click the waypoint to copy it again.
-- **Route window**: view the whole route in a table. System names link to Inara.cz and EDSM.net, and the current waypoint is highlighted.
-- **Fuel warning**: a "Scoop Fuel Now" warning appears when your fuel is low and a fuel stop is due.
-- **Progress saving**: routes and your position are saved when you close EDMC and reload when you start again.
-- **Settings**: plotting defaults are set in EDMC's settings and in the Options window.
-- **Multi-language**: the interface follows your EDMC language setting.
-- **Automatic update check**: checks GitHub for a new release when EDMC starts.
-- **Public API**: other EDMC plugins can read route information through `sidekick.api`.
+After that, Side-Kick offers new versions by itself when EDMC starts.
 
----
+Want everything at once? Get the **[EDMC Megapack](https://github.com/Duceowen/EDMC-Megapack)**: this plugin and four more in one download.
 
-## Installation
+## Using it
 
-1. **Download the release**: go to the [latest release](https://github.com/Duceowen/SIDE-Kick/releases/latest) and download `Side-Kick_220.zip` (or the zip for the version you want).
-2. **Create the plugin folder**: open EDMC, go to **Settings > Plugins** and click **Open**. In that folder, create a folder named `Side-Kick`.
-3. **Copy the files**: extract the zip and copy its contents into the `Side-Kick` folder. The folder should contain `load.py`, `sidekick/`, `L10n/`, `version.json` and so on, directly inside `Side-Kick`.
-4. **Restart EDMC**. Side-Kick appears in the plugin list and in the main window.
+1. Type a destination. Your current system is the start.
+2. Pick a tab: **Neutron** (one stop per neutron star) or **Exact** (every jump, using your whole ship build).
+3. Press **Plot route** and start jumping. The next system is copied each time you arrive.
 
----
+- **Have a route from [Spansh](https://spansh.co.uk/plotter)?** Use **Import CSV**.
+- **Click the big system name** to copy it again. The arrows step back and forth.
+- **View route** shows every stop in a table. **Clear route** brings the plotter back.
+- **Range, cargo and neutron boost** come from your ship. The range is for a full tank, so it is lower than the maximum the game shows.
+- **No fuel scoop?** These routes need one, so you get a fuel gauge instead.
 
-## Using Side-Kick
+![Route table](docs/table.png)
 
-### Importing a route
-
-1. Plan a route on the [Spansh Plotter](https://spansh.co.uk/plotter) and download the CSV.
-2. Click **Import CSV** in Side-Kick and select the CSV.
-3. Start jumping. The next waypoint is copied to your clipboard when you arrive.
-
-### Plotting a route
-
-1. Enter a destination. Your current system is the start.
-2. Pick **Neutron** (the Neutron Plotter: one waypoint per neutron star) or **Exact** (the Exact Plotter: every jump, using your full ship build).
-3. Click **Plot route**.
-
-While you follow a route, the plotter is hidden to save space. Click **Clear route** to plot or import another one.
-
-The line under the title shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
-
-A ship without a fuel scoop can't follow these routes, so the plotter is swapped for a small gauge: your jump range right now, the fuel left, a fuel bar that turns red below 25%, and how many full-range jumps the tank still holds.
-
-### Options
-
-The **Options** button and **EDMC Settings > Plugins > Side-Kick** show the same settings. Changing one changes the other.
+<details>
+<summary><b>Options</b></summary>
 
 | Setting | What it does |
 | --- | --- |
@@ -69,25 +47,10 @@ The **Options** button and **EDMC Settings > Plugins > Side-Kick** show the same
 | Exclude secondary stars | Exact Plotter: only use neutron stars at the arrival point. |
 | Use FSD injections when required / always | Exact Plotter: allow synthesis jumps. |
 
-Invalid numbers are not saved. You are told which value was rejected and the previous value is kept.
+</details>
 
-### Viewing the route
-
-- Click **View route** to open the route table.
-- The current waypoint is highlighted, and the table updates as you jump.
-- Click a system name to open it on Inara.cz, or **EDSM** at the end of the row for EDSM.net.
-
----
-
-## Requirements
-
-- **EDMC** with the plugin system enabled.
-- **Internet access** for Spansh route calculation and the update check.
-- **Ship loadout**: read from the latest Loadout event in your journal. If Side-Kick says it is waiting for it, log in to Elite or switch ship once.
-
----
-
-## Linux Clipboard Setup
+<details>
+<summary><b>Linux: copying to the clipboard</b></summary>
 
 On Linux, Side-Kick copies the waypoint with `xclip`. If you run Wayland, use `wl-copy` instead.
 
@@ -112,9 +75,10 @@ flatpak override --user io.edcd.EDMarketConnector \
 
 Then restart EDMarketConnector. The variable keeps its original name so existing setups keep working.
 
----
+</details>
 
-## Public API
+<details>
+<summary><b>For plugin makers</b></summary>
 
 Other EDMC plugins can read route information from Side-Kick through `sidekick.api`:
 
@@ -128,58 +92,10 @@ if sidekick_api.is_available():
 
 Functions are documented in `sidekick/api.py`.
 
----
+</details>
 
-## Updates
+## Credits and license
 
-Side-Kick checks [GitHub releases](https://github.com/Duceowen/SIDE-Kick/releases) when EDMC starts. If a newer version exists, a dialog shows the changelog and asks whether to install it. If you accept, the update downloads and installs, then EDMC closes. Auto-updates need an internet connection.
+Side-Kick grew out of [GalaxyGPS](https://github.com/Fenris159/EDMC_GalaxyGPS), which grew out of [SpanshRouter](https://github.com/CMDR-Kiel42/EDMC_SpanshRouter). Routes come from [Spansh](https://spansh.co.uk).
 
-You can also download any release and install it manually using the steps above.
-
----
-
-## Project Layout
-
-```
-load.py              What EDMC calls. Just passes things on.
-version.json         Plugin version
-L10n/                Translations
-tests/               python3 -m unittest discover tests
-sidekick/
-  plugin.py          The plugin: state, and what each button and journal event does
-  ship.py            Range, neutron boost and fuel scoop from the ship loadout
-  spansh.py          Talks to spansh.co.uk
-  permits.py         Which systems are permit-locked, and the way around them
-  route.py           Loading, saving and following a route
-  settings.py        Every setting, in one place
-  fuel_alert.py      The "Scoop Fuel Now" warning
-  updater.py         Finds and installs new releases
-  api.py             For other plugins
-  background.py      Runs slow work off the main thread
-  log.py             The plugin's logger
-  ui/
-    panel.py           Main window panel
-    options_window.py  Options window and EDMC settings tab
-    route_window.py    Route table
-    entries.py         Destination box with suggestions
-    dialogs.py         Message boxes
-    update_prompt.py   "Update available" prompt
-    theming.py         Colours, buttons and windows
-    look.py            Header, tabs, headings and ticks
-```
-
----
-
-## Known Issues
-
-Fleet carrier tracking has been removed from the plugin's interface in this version. Routes from older fleet carrier CSVs can still be imported.
-
-Report problems on the [GitHub Issues page](https://github.com/Duceowen/SIDE-Kick/issues).
-
----
-
-## Support
-
-Bug reports and feature requests are welcome on the [GitHub Issues page](https://github.com/Duceowen/SIDE-Kick/issues).
-
-*Side-Kick: because even in space, you need directions.*
+[MIT](LICENSE). [Changelog](CHANGELOG.md).
