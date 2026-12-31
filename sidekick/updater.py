@@ -41,6 +41,23 @@ def _get(url, timeout):
     return response
 
 
+def plain_notes(body):
+    """Release notes as plain text for the update window, without the install steps."""
+    lines, skipping = [], False
+    for line in body.splitlines():
+        heading = re.match(r'#+\s+(.+?)\s*#*$', line)
+        if heading:
+            skipping = heading[1].lower().startswith('install')
+            line = heading[1]
+        if skipping:
+            continue
+        line = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', line)            # pictures
+        line = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', line)       # links keep their text
+        line = re.sub(r'^(\s*)[-*]\s+', '\\1\u2022 ', line)
+        lines.append(re.sub(r'\*\*|`', '', line).rstrip())
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(lines)).strip()
+
+
 class Update:
     """A release newer than the installed version."""
 
@@ -72,5 +89,5 @@ def find_update(installed_version, plugin_dir):
     release = _get(f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest", 10).json()
     version = (release.get('tag_name') or '').lstrip('vV').strip()
     if _version_key(version) > _version_key(installed_version):
-        return Update(version, '\n'.join((release.get('body') or '').splitlines()), plugin_dir)
+        return Update(version, plain_notes(release.get('body') or ''), plugin_dir)
     return None

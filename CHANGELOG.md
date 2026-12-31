@@ -4,6 +4,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+- The update window shows what changed in plain text, without the install steps
+
 ## 2.2.1
 
 ### Changed

@@ -9,13 +9,15 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Stand-ins, so ship.py and route.py load without EDMC and without starting the whole plugin
-sys.modules.setdefault('config', types.SimpleNamespace(appname='EDMC'))
+sys.modules.setdefault('config', types.SimpleNamespace(appname='EDMC', user_agent='test'))
+sys.modules.setdefault('timeout_session', types.ModuleType('timeout_session'))
 _package = types.ModuleType('sidekick')
 _package.__path__ = [os.path.join(ROOT, 'sidekick')]
 sys.modules['sidekick'] = _package
 
 from sidekick import permits, ship  # noqa: E402
 from sidekick.route import Route  # noqa: E402
+from sidekick.updater import plain_notes  # noqa: E402
 
 MKII = 'int_hyperdrive_overcharge_size8_class5_overchargebooster_mkii'
 
@@ -199,6 +201,14 @@ class PermitTest(unittest.TestCase):
                 fh.write('{')
             with self.assertRaises(OSError):
                 systems.get()
+
+
+class UpdateNotesTest(unittest.TestCase):
+    def test_plain_text_without_install_steps(self):
+        body = ('New look.\r\n\r\n### Changed\r\n- **Options** match `2 * 3`, see [the page](https://example.com)\r\n\r\n'
+                '### Install\r\nDownload `x.zip`\r\n\r\n### Fixed\r\n* A bug')
+        self.assertEqual(plain_notes(body), 'New look.\n\nChanged\n\u2022 Options match 2 * 3, see the page\n\nFixed\n\u2022 A bug')
+        self.assertEqual(plain_notes(''), '')
 
 
 if __name__ == '__main__':

@@ -25,7 +25,7 @@ def _offer(panel, update):
     # LANG: Update installation instructions
     message += plugin_tl("If you choose to install it, you will have to restart EDMC for it to take effect.")
     # LANG: Prompt to install update
-    message += f"\n\n{update.changelog}\n\n" + plugin_tl("Install?")
+    message += (f"\n\n{update.changelog}" if update.changelog else "") + "\n\n" + plugin_tl("Install?")
     if not askyesno(panel, "Side-Kick", message):
         return
 
