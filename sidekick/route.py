@@ -60,6 +60,8 @@ class Route:
     def __init__(self, columns=(), rows=()):
         self.columns = list(columns)
         self.offset = 0
+        self.wandering = False    # far more jumps than flying straight there. Not saved
+        self.jumps_saved_from = 0  # jumps of the neutron route this one replaced, or 0. Not saved
         names = {c.lower() for c in self.columns}
         if 'body name' in names:
             self.kind = 'roadtoriches'
@@ -191,6 +193,18 @@ class Route:
     @property
     def jumps_left(self):
         return sum(w.jumps for w in self.waypoints[self.offset:])
+
+    def wanders(self, range_ly):
+        """Whether this takes far more jumps than flying straight there with `range_ly` jumps.
+
+        Spansh's Neutron Plotter can do that near permit-locked regions. Only known right after plotting.
+        """
+        if not self.waypoints or range_ly <= 0:
+            return False
+        start, end = self.waypoints[0].position, self.waypoints[-1].position
+        if not start or not end:
+            return False
+        return sum(w.jumps for w in self.waypoints) > math.ceil(math.dist(start, end) / range_ly) * 1.25 + 2
 
     def set_offset(self, offset):
         self.offset = max(0, min(offset, len(self) - 1))

@@ -230,10 +230,14 @@ class SideKick:
         else:
             range_ly, efficiency = self.jump_range(), settings.efficiency()
             multiplier = ship.supercharge_multiplier(loadout)
+            options = {**settings.exact_options(), 'use_supercharge': True}
+            # The Exact Plotter can't use a range that was typed in
+            plot_instead = None if settings.range_override() else lambda: spansh.plot_exact(
+                source, destination, loadout, options, cargo, max_wait=spansh.SECOND_MAX_WAIT)
             logger.info(f"Neutron plot: range={range_ly:.2f} multiplier={multiplier} efficiency={efficiency}")
 
             def _work():
-                return spansh.plot_neutron(source, destination, range_ly, multiplier, efficiency)
+                return spansh.plot_neutron_checked(source, destination, range_ly, multiplier, efficiency, plot_instead)
 
         self.panel.destination.set_error(False)
         self._get_route(_work, lambda start, end: spansh.plot_detour(start, end, loadout, cargo))
@@ -266,6 +270,18 @@ class SideKick:
             found['destination'] = route.waypoints[-1].system
         logger.info(f"Permit check: {found}")
         return route, found
+
+    @staticmethod
+    def _jumps_message(route):
+        """What the CMDR should know about a neutron route that took far too many jumps. Empty when it didn't."""
+        if route.jumps_saved_from:
+            # LANG: Shown when an exact route replaced a neutron route. {jumps} is how many jumps that one took
+            return plugin_tl("The neutron route took {jumps} jumps, so this is a shorter exact one.").replace(
+                '{jumps}', str(route.jumps_saved_from))
+        if route.wandering:
+            # LANG: Shown when a neutron route has far more jumps than flying straight there
+            return plugin_tl("This route takes many more jumps than flying straight. Try the Exact tab.")
+        return ''
 
     @staticmethod
     def _permit_message(route, found):
@@ -307,7 +323,8 @@ class SideKick:
             self.panel.show_status(str(error), error=True)
             self.refresh()
             return
-        self.panel.show_status(self._permit_message(*result))
+        messages = (self._jumps_message(result[0]), self._permit_message(*result))
+        self.panel.show_status('\n'.join(m for m in messages if m))
         self._start_route(result[0])
 
     #   -- Route --

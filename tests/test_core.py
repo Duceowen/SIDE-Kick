@@ -5,6 +5,7 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,7 +16,7 @@ _package = types.ModuleType('sidekick')
 _package.__path__ = [os.path.join(ROOT, 'sidekick')]
 sys.modules['sidekick'] = _package
 
-from sidekick import permits, ship  # noqa: E402
+from sidekick import permits, ship, spansh  # noqa: E402
 from sidekick.route import Route  # noqa: E402
 from sidekick.updater import plain_notes  # noqa: E402
 
@@ -201,6 +202,41 @@ class PermitTest(unittest.TestCase):
                 fh.write('{')
             with self.assertRaises(OSError):
                 systems.get()
+
+
+class WanderingRouteTest(unittest.TestCase):
+    @staticmethod
+    def route(jumps, distance):
+        route = Route.from_records([{'System Name': 'A', 'Jumps': 0}, {'System Name': 'B', 'Jumps': jumps}])
+        route.waypoints[0].position, route.waypoints[1].position = (0, 0, 0), (distance, 0, 0)
+        return route
+
+    def test_far_more_jumps_than_flying_straight(self):
+        self.assertTrue(self.route(100, 1654).wanders(45.8))
+        self.assertFalse(self.route(33, 1417).wanders(45.8))
+        self.assertFalse(self.route(3, 10).wanders(45.8))
+        self.assertFalse(self.route(100, 1654).wanders(0))
+        self.assertFalse(Route().wanders(45.8))
+
+    def plot(self, neutron, instead):
+        with mock.patch.object(spansh, 'plot_neutron', return_value=neutron):
+            return spansh.plot_neutron_checked('A', 'B', 45.8, 4, 60, instead)
+
+    def test_the_shorter_route_is_kept(self):
+        good, bad, exact = self.route(33, 1417), self.route(100, 1654), self.route(33, 1654)
+        self.assertIs(self.plot(good, lambda: self.fail("not needed")), good)
+        self.assertIs(self.plot(bad, lambda: exact), exact)
+        self.assertEqual(exact.jumps_saved_from, 100)
+        self.assertIs(self.plot(bad, lambda: self.route(120, 1654)), bad)
+
+    def test_the_neutron_route_is_marked_without_an_exact_one(self):
+        def fails():
+            raise spansh.PlotError('busy')
+        for instead in (None, fails):
+            bad = self.route(100, 1654)
+            with self.assertLogs(spansh.logger):
+                self.assertIs(self.plot(bad, instead), bad)
+            self.assertTrue(bad.wandering)
 
 
 class UpdateNotesTest(unittest.TestCase):

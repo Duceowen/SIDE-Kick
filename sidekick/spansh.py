@@ -22,6 +22,7 @@ SEARCH_URL = "https://spansh.co.uk/api/systems/search"
 NEUTRON_MAX_WAIT = 120  # seconds
 EXACT_MAX_WAIT = 240    # the exact plotter can take 2-3 minutes for long routes
 DETOUR_MAX_WAIT = 90    # one leg of a route
+SECOND_MAX_WAIT = 120   # the exact route tried when a neutron route wanders
 POLL_INTERVAL = 2
 
 
@@ -166,6 +167,29 @@ def plot_detour(start, end, loadout, cargo):
         'refuel_every_scoopable': False, 'exclude_secondary': False,
         'use_injections_when_required': False, 'use_injections': False,
     }, cargo, max_wait=DETOUR_MAX_WAIT)
+
+
+def plot_neutron_checked(source, destination, range_ly, multiplier, efficiency, plot_instead=None):
+    """A neutron route, or the exact one when the neutron route wanders and the exact one takes fewer jumps.
+
+    plot_instead() plots that exact route. Without it, or if it fails, the neutron route is only marked.
+    """
+    route = plot_neutron(source, destination, range_ly, multiplier, efficiency)
+    if not route.wanders(range_ly):
+        return route
+    logger.info(f"The neutron route wanders: {route.jumps_left} jumps")
+    route.wandering = True
+    if not plot_instead:
+        return route
+    try:
+        exact = plot_instead()
+    except PlotError as e:
+        logger.warning(f"No exact route to use instead: {e}")
+        return route
+    if exact.jumps_left < route.jumps_left:
+        exact.jumps_saved_from = route.jumps_left
+        return exact
+    return route
 
 
 def permit_systems():

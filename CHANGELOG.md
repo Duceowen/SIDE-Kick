@@ -9,6 +9,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - The update window shows what changed in plain text, without the install steps
 
+### Fixed
+- Some neutron routes took far too many jumps, for example 100 for 1,650 LY near the Orion nebulas. When a route is much longer than flying straight, Side-Kick now also plots an exact route and uses the one with fewer jumps. This can take a minute or two longer
+
 ## 2.2.1
 
 ### Changed
