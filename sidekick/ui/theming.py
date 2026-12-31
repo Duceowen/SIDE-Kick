@@ -8,6 +8,8 @@ import tkinter as tk
 
 from theme import theme  # type: ignore
 
+from . import look
+
 ERROR_COLOR = '#ff4d4d'
 
 # Role of a widget, read by apply_theme(). Set with set_role().
@@ -46,6 +48,12 @@ def apply_theme(widget):
     """Colour a widget and everything inside it with the current EDMC theme."""
     if not theme_ready():
         return
+    if isinstance(widget, look.Drawn):
+        widget.refresh()
+        return
+    if isinstance(widget, BorderedButton):
+        look.style_button(widget.button, widget, widget.primary)
+        return
     bg, fg = theme_colors()
     role = getattr(widget, 'sidekick_role', None)
     if role == DIM:
@@ -64,9 +72,7 @@ def apply_theme(widget):
             if hasattr(widget, 'refresh_color'):
                 widget.refresh_color()
     elif isinstance(widget, tk.Checkbutton):
-        widget.configure(bg=bg, fg=fg, activebackground=bg, activeforeground=fg, selectcolor=bg, highlightthickness=0)
-    elif isinstance(widget, tk.Button):
-        widget.configure(bg=bg, fg=fg, activebackground=fg, activeforeground=bg, disabledforeground=border_color(widget))
+        look.style_tick(widget)
     elif isinstance(widget, tk.Text):
         widget.configure(bg=bg, fg=fg, relief=tk.FLAT, highlightthickness=0)
     elif isinstance(widget, tk.Label):
@@ -81,12 +87,11 @@ def apply_theme(widget):
 
 
 class BorderedButton(tk.Frame):
-    """A flat button with a thin border in the theme colour. Native button borders stay white on dark themes."""
+    """A flat, lightly filled button with a thin border. Native button borders stay white on dark themes."""
 
-    _BUTTON_OPTIONS = ('text', 'state', 'command')
-
-    def __init__(self, parent, padx=6, pady=3, **options):
+    def __init__(self, parent, padx=8, pady=3, primary=False, **options):
         super().__init__(parent, padx=1, pady=1)
+        self.primary = primary
         set_role(self, LINE)
         self.button = tk.Button(self, relief=tk.FLAT, overrelief=tk.FLAT, bd=0, highlightthickness=0,
                                 padx=padx, pady=pady, **options)

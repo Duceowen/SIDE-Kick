@@ -10,7 +10,8 @@ import myNotebook as nb  # type: ignore
 from .. import _plugin_tl as plugin_tl
 from .. import settings
 from .dialogs import showmessage
-from .theming import DIM, BorderedButton, create_window, line, set_role, show_window
+from .look import Heading
+from .theming import DIM, BorderedButton, create_window, set_role, show_window
 
 
 def show_problems(parent, problems):
@@ -31,9 +32,7 @@ def open_options_window(parent, ship_facts, on_saved):
     rows = iter(range(100))
 
     def _heading(text, first=False):
-        tk.Label(frame, text=text, font=('TkDefaultFont', 11, 'bold')).grid(
-            row=next(rows), columnspan=2, sticky=tk.W, pady=(0 if first else 20, 4))
-        line(frame).grid(row=next(rows), columnspan=2, sticky=tk.EW, pady=(0, 8))
+        Heading(frame, text).grid(row=next(rows), columnspan=2, sticky=tk.EW, pady=(0 if first else 16, 6))
 
     # LANG: Options window heading above what was detected about the ship
     _heading(plugin_tl("Your ship"), first=True)
@@ -72,7 +71,7 @@ def open_options_window(parent, ship_facts, on_saved):
     buttons = tk.Frame(frame)
     buttons.grid(row=next(rows), columnspan=2, sticky=tk.E, pady=(24, 0))
     # LANG: Options window button that saves the settings
-    BorderedButton(buttons, text=plugin_tl("Save"), width=10, command=_save).pack(side=tk.LEFT, padx=(0, 8))
+    BorderedButton(buttons, text=plugin_tl("Save"), width=10, command=_save, primary=True).pack(side=tk.LEFT, padx=(0, 8))
     BorderedButton(buttons, text=plugin_tl("Cancel"), width=10, command=window.destroy).pack(side=tk.LEFT)
     window.bind('<Return>', _save)
     window.bind('<Escape>', lambda _event: window.destroy())

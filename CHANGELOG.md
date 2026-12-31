@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ## 2.2.0
 
+### Changed
+
+- **New look**: the panel has a title with your ship's range under it, and Exact and Neutron are tabs. While you follow a route, the next system is shown large with a bar for how far along you are. Click it to copy the name.
+- **Options and the route table** match the panel. Everything follows your EDMC theme.
+
 ### Fixed
 
 - **Routes through permit-locked space**: the Neutron Plotter only lists the neutron stars, so the way between two of them could cross a locked region, for example near the Running Man and Witch Head nebulas. Side-Kick now plots those parts again jump by jump, around the locked region. This can add half a minute.

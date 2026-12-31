@@ -4,7 +4,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 ## Current Version: 2.2.0
 
-2.2.0 keeps routes out of permit-locked systems. 2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
+2.2.0 has a new look, and keeps routes out of permit-locked systems. 2.1.3 makes the panel much smaller, and hides the plotter while you follow a route. 2.1.2 keeps the EDMC window the same size while you look up and plot a route. 2.1.1 stops the panel changing size while EDMC starts. 2.1.0 reads your range, neutron boost and fuel scoop straight from your ship, and rebuilds the interface to follow the EDMC theme. See the [Changelog](CHANGELOG.md) for details.
 
 ---
 
@@ -14,7 +14,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 - **Plot routes inside EDMC**: plot a Neutron or Exact route. Jump range, cargo, neutron boost (x4 or x6) and fuel data come from your ship.
 - **Avoids permit-locked systems**: locked stops are left out, and neutron routes are taken around locked regions such as Col 70 Sector.
 - **Waypoint tracking**: the plugin finds your current system and sets the next waypoint, with previous and next buttons to step through the route.
-- **Clipboard copy**: the next waypoint is copied to the clipboard when you reach each system. Click the waypoint button to copy it again.
+- **Clipboard copy**: the next waypoint is copied to the clipboard when you reach each system. Click the waypoint to copy it again.
 - **Route window**: view the whole route in a table. System names link to Inara.cz and EDSM.net, and the current waypoint is highlighted.
 - **Fuel warning**: a "Scoop Fuel Now" warning appears when your fuel is low and a fuel stop is due.
 - **Progress saving**: routes and your position are saved when you close EDMC and reload when you start again.
@@ -50,7 +50,7 @@ Side-Kick is a route planning plugin for Elite Dangerous Market Connector (EDMC)
 
 While you follow a route, the plotter is hidden to save space. Click **Clear route** to plot or import another one.
 
-The line below the buttons shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
+The line under the title shows the range and neutron boost that will be used. The range is for a full tank and the cargo you are carrying, so it is lower than the maximum range the game shows.
 
 A ship without a fuel scoop can't follow these routes, so the plotter is swapped for a small gauge: your jump range right now, the fuel left, a fuel bar that turns red below 25%, and how many full-range jumps the tank still holds.
 
@@ -165,6 +165,7 @@ sidekick/
     dialogs.py         Message boxes
     update_prompt.py   "Update available" prompt
     theming.py         Colours, buttons and windows
+    look.py            Header, tabs, headings and ticks
 ```
 
 ---

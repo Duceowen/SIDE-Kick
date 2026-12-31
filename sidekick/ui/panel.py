@@ -3,8 +3,41 @@ import tkinter as tk
 
 from .. import _plugin_tl as plugin_tl
 from ..fuel_alert import FUEL_WARN_PERCENT
+from . import look
 from .entries import SystemEntry
 from .theming import DIM, ERROR, Bar, BorderedButton, add_tooltip, apply_theme, set_role, theme_ready
+
+
+class WaypointCard(look.Drawn):
+    """The next system on the route. A click copies its name."""
+
+    def __init__(self, parent, command):
+        super().__init__(parent)
+        self.command = command
+        self.heading = self.system = self.note = ''
+        self.configure(height=round(look.fonts(self)['u'] * 2.4))
+
+    def set(self, heading, system, note):
+        self.heading, self.system, self.note = heading, system, note
+        self.refresh()
+
+    def shown(self):
+        return self.heading, self.system, self.note
+
+    def draw(self, p, f, width):
+        u, hot = f['u'], self.hot == 'copy'
+        tall = self.winfo_height()
+        self.create_rectangle(0, 0, width - 1, tall - 1, fill=p['accent_tint'] if hot else p['tint'],
+                              outline=p['accent'] if hot else p['edge'])
+        x, right = u * 0.5, width - u * 0.5
+        heading = look.fit(self.heading.upper(), f['head'], width * 0.6)
+        self.create_text(x, u * 0.62, text=heading, font=f['head'], fill=p['dim'], anchor=tk.W)
+        self.create_text(right, u * 0.62, text=look.fit(self.note, f['small'], right - x - f['head'].measure(heading) - u),
+                         font=f['small'], fill=p['text'], anchor=tk.E)
+        self.create_text(x, u * 1.6, text=look.fit(self.system.upper(), f['name'], right - x - u * 1.3), font=f['name'],
+                         fill=p['accent'] if hot else p['text'], anchor=tk.W)
+        look.GLYPHS['copy'](self, right - u * 0.35, u * 1.6, u * 0.4, p['accent'], max(1, round(u * 0.08)))
+        self.zones.append((0, 0, width, tall, 'copy', self.command, ''))
 
 
 class Panel(tk.Frame):
@@ -19,45 +52,32 @@ class Panel(tk.Frame):
 
     def _build(self):
         plugin = self.plugin
+        self.header = look.Header(self, "Side-Kick", 'route')
 
         # The route being followed
         self.route_frame = tk.Frame(self)
         self.route_frame.columnconfigure(1, weight=1)
         self.prev_btn = BorderedButton(self.route_frame, text="◀", width=2, command=lambda: plugin.step_route(-1))
-        self.waypoint_btn = BorderedButton(self.route_frame, command=plugin.copy_waypoint)
+        self.waypoint = WaypointCard(self.route_frame, plugin.copy_waypoint)
         self.next_btn = BorderedButton(self.route_frame, text="▶", width=2, command=lambda: plugin.step_route(1))
         self.prev_btn.grid(row=0, column=0, sticky=tk.NS)
-        self.waypoint_btn.grid(row=0, column=1, sticky=tk.NSEW, padx=4)
+        self.waypoint.grid(row=0, column=1, sticky=tk.EW, padx=4)
         self.next_btn.grid(row=0, column=2, sticky=tk.NS)
-        self.progress_lbl = tk.Label(self.route_frame, justify=tk.CENTER)
-        self.progress_lbl.grid(row=1, column=0, columnspan=3, pady=(4, 0))
+        self.route_bar = Bar(self.route_frame, height=3)
+        self.route_bar.grid(row=1, column=0, columnspan=3, sticky=tk.EW, pady=(5, 0))
+        self.progress_lbl = tk.Label(self.route_frame, justify=tk.LEFT, anchor=tk.W)
+        self.progress_lbl.grid(row=2, column=0, columnspan=3, sticky=tk.W, pady=(3, 0))
         self.refuel_lbl = set_role(tk.Label(self.route_frame), ERROR)
-        self.refuel_lbl.grid(row=2, column=0, columnspan=3)
+        self.refuel_lbl.grid(row=3, column=0, columnspan=3, sticky=tk.W)
 
         # Plotting a new route
         self.search_frame = tk.Frame(self)
         self.search_frame.columnconfigure(0, weight=1)
         self.destination = SystemEntry(self.search_frame, plugin_tl("Destination"), on_submit=plugin.plot_route)
-        self.plot_btn = BorderedButton(self.search_frame, command=plugin.plot_route)
+        self.plot_btn = BorderedButton(self.search_frame, command=plugin.plot_route, primary=True)
         self.destination.grid(row=0, column=0, sticky=tk.NSEW)
         self.plot_btn.grid(row=0, column=1, sticky=tk.NS, padx=(4, 0))
-        self.choices_frame = tk.Frame(self)
-        self.exact_btn = BorderedButton(self.choices_frame, command=lambda: plugin.choose_plotter('exact'))
-        self.neutron_btn = BorderedButton(self.choices_frame, command=lambda: plugin.choose_plotter('neutron'))
-        self.import_btn = BorderedButton(self.choices_frame, command=plugin.import_route)
-        self.options_btn = BorderedButton(self.choices_frame, command=plugin.open_options)
-        for column, button in enumerate((self.exact_btn, self.neutron_btn, self.import_btn, self.options_btn)):
-            button.grid(row=0, column=column, sticky=tk.EW, padx=(0 if column == 0 else 4, 0))
-            self.choices_frame.columnconfigure(column, weight=1)
-        self.ship_lbl = set_role(tk.Label(self, anchor=tk.W, width=1), DIM)  # width=1: never widens the window
-
-        # Buttons for the route being followed
-        self.tools_frame = tk.Frame(self)
-        self.view_btn = BorderedButton(self.tools_frame, command=plugin.show_route_window)
-        self.clear_btn = BorderedButton(self.tools_frame, command=plugin.ask_clear_route)
-        self.tools_frame.columnconfigure((0, 1), weight=1, uniform='tools')
-        self.view_btn.grid(row=0, column=0, sticky=tk.EW)
-        self.clear_btn.grid(row=0, column=1, sticky=tk.EW, padx=(4, 0))
+        self.plotters = look.Tabs(self, plugin.choose_plotter)
 
         self.status_lbl = tk.Label(self, justify=tk.LEFT, wraplength=360)
 
@@ -68,47 +88,58 @@ class Panel(tk.Frame):
         self.gauge_fuel_lbl = tk.Label(self.gauge_frame)
         self.gauge_jumps_lbl = tk.Label(self.gauge_frame)
         self.fuel_bar = Bar(self.gauge_frame)
-        self.no_scoop_lbl = set_role(tk.Label(self.gauge_frame), DIM)
         self.gauge_range_lbl.grid(row=0, column=0, sticky=tk.W)
         self.gauge_fuel_lbl.grid(row=0, column=1, sticky=tk.E)
         self.fuel_bar.grid(row=1, column=0, columnspan=2, sticky=tk.EW, pady=(2, 3))
-        self.gauge_jumps_lbl.grid(row=2, column=0, sticky=tk.W, padx=(0, 12))
-        self.no_scoop_lbl.grid(row=2, column=1, sticky=tk.E)
+        self.gauge_jumps_lbl.grid(row=2, column=0, columnspan=2, sticky=tk.W)
 
         wide = dict(column=0, columnspan=2, padx=4, sticky=tk.EW)
-        self.route_frame.grid(row=0, pady=(4, 4), **wide)
-        self.search_frame.grid(row=1, pady=4, **wide)
-        self.choices_frame.grid(row=2, **wide)
-        self.ship_lbl.grid(row=3, pady=(0, 2), **wide)
-        self.tools_frame.grid(row=7, pady=(0, 4), **wide)
+        self.header.grid(row=0, pady=(3, 0), **wide)
+        self.route_frame.grid(row=1, pady=(5, 3), **wide)
+        self.plotters.grid(row=2, **wide)
+        self.search_frame.grid(row=3, pady=(4, 5), **wide)
         self.status_lbl.grid(row=8, **wide)
-        self.gauge_frame.grid(row=9, pady=(2, 4), **wide)
+        self.gauge_frame.grid(row=9, pady=(3, 4), **wide)
         self.show_status('')
 
     def set_language(self):
         """Set all fixed text. Called again when the EDMC language changes."""
         self.destination.set_placeholder(plugin_tl("Destination"))
-        # LANG: Button to import a route from a CSV file
-        self.import_btn.set(text=plugin_tl("Import CSV"))
-        # LANG: Button to open the route table
-        self.view_btn.set(text=plugin_tl("View route"))
-        # LANG: Button to clear the current route
-        self.clear_btn.set(text=plugin_tl("Clear route"))
-        # LANG: Button to open the Options window
-        self.options_btn.set(text=plugin_tl("Options"))
         # LANG: Shown on a waypoint where the route says to refuel
         self.refuel_lbl.configure(text=plugin_tl("Time to scoop some fuel"))
-        # LANG: Shown under the fuel gauge when the ship has no fuel scoop
-        self.no_scoop_lbl.configure(text=plugin_tl("No fuel scoop, plotting is off"))
-        if not hasattr(self, '_tooltips'):
-            self._tooltips = True
-            # LANG: Exact Plotter button tooltip
-            add_tooltip(self.exact_btn, plugin_tl(
-                "Plots every jump using your exact ship build and fuel. "
-                "Only scoop at the marked fuel stops, or the route will no longer match your fuel."))
-            # LANG: Neutron Plotter button tooltip
-            add_tooltip(self.neutron_btn, plugin_tl(
-                "Plots from neutron star to neutron star using your ship's full-tank jump range."))
+        self.refresh_header()
+
+    def refresh_header(self):
+        """The ship's range, or what is going on, and the buttons that fit the moment."""
+        plugin = self.plugin
+        if plugin.route:
+            buttons = (
+                # LANG: Button to open the route table
+                ('view', plugin_tl("View route"), plugin.show_route_window, ''),
+                # LANG: Button to clear the current route
+                ('clear', plugin_tl("Clear route"), plugin.ask_clear_route, ''),
+            )
+        elif plugin.has_fuel_scoop is False:
+            buttons = ()
+        else:
+            buttons = (
+                # LANG: Button to import a route from a CSV file
+                ('import', plugin_tl("Import CSV"), plugin.import_route, ''),
+                # LANG: Button to open the Options window
+                ('options', plugin_tl("Options"), plugin.open_options, ''),
+            )
+        if plugin.plotting:
+            # LANG: Shown while a route is being calculated
+            sub = plugin_tl("Calculating. This can take a few minutes.")
+        elif plugin.has_fuel_scoop is False:
+            # LANG: Shown over the fuel gauge when the ship has no fuel scoop
+            sub = plugin_tl("No fuel scoop, plotting is off")
+        else:
+            sub = plugin.ship_summary()
+        self.header.set(buttons=buttons, sub=sub)
+        # LANG: Short name of the Exact Plotter, on its tab
+        # LANG: Short name of the Neutron Plotter, on its tab
+        self.plotters.set((('exact', plugin_tl("Exact")), ('neutron', plugin_tl("Neutron"))), plugin.plotter)
 
     #   -- Theme --
 
@@ -137,32 +168,26 @@ class Panel(tk.Frame):
 
         _show(self.route_frame, route)
         _show(self.gauge_frame, not has_scoop)
-        _show(self.tools_frame, route)
-        for widget in (self.search_frame, self.choices_frame, self.ship_lbl):
+        for widget in (self.search_frame, self.plotters):
             _show(widget, can_plot)
         if not can_plot:
             self.destination.hide_suggestions()
         if not has_scoop:
             self.refresh_gauge()
 
-        # The progress message takes over an existing line, so the window doesn't grow and shrink with every plot
-        # LANG: Shown while a route is being calculated
-        self.ship_lbl.configure(text=plugin_tl("Calculating. This can take a few minutes.")
-                                if plugin.plotting else plugin.ship_summary())
-        # LANG: Short name of the Exact Plotter, on its button
-        # LANG: Short name of the Neutron Plotter, on its button
-        for button, name, label in ((self.exact_btn, 'exact', plugin_tl("Exact")),
-                                    (self.neutron_btn, 'neutron', plugin_tl("Neutron"))):
-            button.set(text=f"{'●' if plugin.plotter == name else '○'} {label}")
+        self.refresh_header()
         # LANG: Button that calculates a route
         self.plot_btn.set(text=plugin_tl("Plot route"), state=tk.DISABLED if plugin.plotting else tk.NORMAL)
 
         if route:
             # LANG: Label above the next system on the route
-            self.waypoint_btn.set(text=f"{plugin_tl('Next waypoint: ').strip()}\n{route.current.system}")
+            note, *progress = plugin.progress_lines()
+            self.waypoint.set(plugin_tl('Next waypoint: ').strip().rstrip(':'), route.current.system, note)
+            self.route_bar.set(route.offset / max(1, len(route) - 1))
             self.prev_btn.set(state=tk.NORMAL if route.offset else tk.DISABLED)
             self.next_btn.set(state=tk.DISABLED if route.at_last_waypoint else tk.NORMAL)
-            self.progress_lbl.configure(text='\n'.join(plugin.progress_lines()))
+            self.progress_lbl.configure(text='\n'.join(progress))
+            _show(self.progress_lbl, progress)
             _show(self.refuel_lbl, route.current.refuel and not plugin.route_finished)
 
     def refresh_gauge(self):

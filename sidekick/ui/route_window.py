@@ -6,6 +6,7 @@ from tkinter import font as tkfont
 from tkinter import ttk
 
 from .. import _plugin_tl as plugin_tl
+from . import look
 from .theming import blend, create_window, dim_color, show_window, theme_colors
 
 HIDDEN_COLUMNS = {'tritium in tank', 'tritium in market'}
@@ -126,7 +127,7 @@ class RouteWindow:
             key = column.lower()
             anchor = tk.CENTER if key in TICK_COLUMNS or key == 'edsm' else \
                 tk.E if key == '#' or any(w in key for w in ('distance', 'fuel', 'jumps', 'value')) else tk.W
-            tree.heading(column, text=title, anchor=anchor)
+            tree.heading(column, text=title.upper(), anchor=anchor)
             tree.column(column, width=width, minwidth=width, anchor=anchor, stretch=key == 'system name')
 
         tree.bind('<Button-1>', self._clicked)
@@ -157,15 +158,16 @@ class RouteWindow:
         style.configure('SideKick.Treeview', background=bg, fieldbackground=bg, foreground=fg, borderwidth=0,
                         rowheight=rowheight)
         style.map('SideKick.Treeview', background=[('selected', head)], foreground=[('selected', fg)])
-        style.configure('SideKick.Treeview.Heading', background=head, foreground=fg, bordercolor=bg, lightcolor=head,
-                        darkcolor=head, borderwidth=1, padding=(4, 5))
-        style.map('SideKick.Treeview.Heading', background=[('active', head)])
+        style.configure('SideKick.Treeview.Heading', background=bg, foreground=dim_color(window), bordercolor=bg,
+                        lightcolor=bg, darkcolor=bg, borderwidth=1, padding=(4, 5), font=look.fonts(window)['head'])
+        style.map('SideKick.Treeview.Heading', background=[('active', bg)])
 
     def _highlight(self):
         self._shown_offset = self._route.offset
         bg, fg = theme_colors()
         self.tree.tag_configure('passed', foreground=dim_color(self.window))
-        self.tree.tag_configure('current', background=blend(self.window, bg, fg, 0.3), foreground=fg)
+        accent = look.colors(self.window)
+        self.tree.tag_configure('current', background=accent['accent_tint'], foreground=accent['accent'])
         for index in range(len(self._route)):
             tag = 'passed' if index < self._route.offset else 'current' if index == self._route.offset else ''
             self.tree.item(str(index), tags=(tag,) if tag else ())
