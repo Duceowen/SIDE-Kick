@@ -19,8 +19,8 @@ REPEAT_SECONDS = 20             # minimum gap between warnings while still low
 MESSAGE_TEXT = "SCOOP FUEL NOW"
 MESSAGE_COLOR = "#ff3030"
 MESSAGE_SIZE = "huge"
-# Optional custom sound (.wav). Leave None to use the Windows 'Exclamation' sound.
-SOUND_FILE = r"C:\Users\mrjon\Downloads\lowfuel.mp3"
+# Optional custom sound (.mp3 or .wav). Without this file, Windows' 'Exclamation' sound is used.
+SOUND_FILE = os.path.join(os.path.expanduser("~"), "Downloads", "lowfuel.mp3")
 # -------------------------------------------------------------------------------
 
 FLAG_DOCKED = 0x1

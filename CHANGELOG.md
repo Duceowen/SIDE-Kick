@@ -4,6 +4,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.1
+
+### Changed
+- To use your own low fuel sound, put `lowfuel.mp3` in your Downloads folder. Without it you hear the usual Windows alert
+
 ## 2.2.0
 
 ### Changed
