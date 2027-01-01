@@ -29,6 +29,7 @@ _spec.loader.exec_module(_package)
 
 from sidekick import SideKick, api  # noqa: E402
 from sidekick.ui.options_window import build_settings_tab, show_problems  # noqa: E402
+from sidekick.ui.theming import dialog_parent  # noqa: E402
 from sidekick.ui.update_prompt import check_for_update  # noqa: E402
 
 with open(os.path.join(plugin_dir, 'version.json'), encoding='utf-8') as _f:
@@ -68,7 +69,7 @@ def prefs_changed(cmdr, is_beta):
     _prefs_form = None
     _plugin.settings_changed()
     if problems:
-        show_problems(_plugin.panel, problems)
+        show_problems(dialog_parent(_plugin.panel), problems)
 
 
 def journal_entry(cmdr, is_beta, system, station, entry, state):

@@ -7,7 +7,7 @@ from tkinter import ttk
 
 from .. import _plugin_tl as plugin_tl
 from . import look
-from .theming import blend, create_window, dim_color, show_window, theme_colors
+from .theming import blend, create_window, dim_color, raise_window, show_window, theme_colors
 
 HIDDEN_COLUMNS = {'tritium in tank', 'tritium in market'}
 TICK_COLUMNS = {'refuel', 'neutron star', 'is terraformable', 'icy ring', 'pristine', 'restock tritium'}
@@ -55,7 +55,7 @@ class RouteWindow:
     def show(self, route):
         if self.is_open():
             self.refresh(route)
-            self.window.lift()
+            raise_window(self.window)
             return
         # LANG: Title of the route table window
         self.window = create_window(self.parent, plugin_tl("Route View"))
