@@ -4,7 +4,7 @@ import tkinter as tk
 from .. import spansh
 from ..background import run_in_background
 from ..log import logger
-from .theming import ERROR_COLOR, apply_theme, dim_color, theme_colors, theme_ready
+from .theming import ERROR_COLOR, apply_theme, dim_color, raise_popup, temporary_topmost, theme_colors, theme_ready
 
 MIN_LETTERS = 3
 TYPING_PAUSE_MS = 300
@@ -22,10 +22,11 @@ class SystemEntry(tk.Entry):
         self._error = False
         self._on_submit = on_submit
         self._pending = None
-        self._popup = tk.Toplevel(self)
+        owner = self.winfo_toplevel()
+        self._popup = tk.Toplevel(owner)
         self._popup.withdraw()
         self._popup.wm_overrideredirect(True)
-        self._popup.attributes('-topmost', True)
+        self._popup.transient(owner)
         self.suggestions = tk.Listbox(self._popup, activestyle='none', exportselection=False)
         self.suggestions.pack(fill=tk.BOTH, expand=True)
 
@@ -87,7 +88,8 @@ class SystemEntry(tk.Entry):
 
     def _show_menu(self, event):
         self.focus_set()
-        self.menu.tk_popup(event.x_root, event.y_root)
+        with temporary_topmost(self):
+            self.menu.tk_popup(event.x_root, event.y_root)
 
     #   -- Suggestions --
 
@@ -129,8 +131,7 @@ class SystemEntry(tk.Entry):
         if y + height > self.winfo_screenheight():  # No room below
             y = self.winfo_rooty() - height
         self._popup.wm_geometry(f"{self.winfo_width()}x{height}+{self.winfo_rootx()}+{y}")
-        self._popup.deiconify()
-        self._popup.lift()
+        raise_popup(self._popup, self.winfo_toplevel())
 
     def hide_suggestions(self):
         self._popup.withdraw()

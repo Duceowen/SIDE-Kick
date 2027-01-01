@@ -4,6 +4,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Fixed
+- Options, Route View, confirmations, the update prompt, the CSV file dialog, destination suggestions and the right-click menu now open in front of the window that launched them and stay there. They follow EDMC Always on top and another plugin's stay-on-top window, instead of appearing briefly and then dropping behind. A settings warning is shown on EDMC's Settings window, not behind it.
+
 ## 2.2.2
 
 ### Changed

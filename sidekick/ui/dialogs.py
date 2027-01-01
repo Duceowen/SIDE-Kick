@@ -2,7 +2,7 @@
 import tkinter as tk
 
 from .. import _plugin_tl as plugin_tl
-from .theming import BorderedButton, create_window, show_window
+from .theming import BorderedButton, create_window, raise_window, show_window
 
 MAX_LINES = 20  # longer messages (changelogs) scroll with the mouse wheel
 
@@ -34,6 +34,7 @@ def _show(parent, title, message, buttons):
 
     show_window(window)
     window.wait_visibility()
+    raise_window(window, focus=True)
     window.grab_set()
     window.focus_force()
     window.bind('<Escape>', lambda _event: window.destroy())

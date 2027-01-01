@@ -21,6 +21,7 @@ from .ui.dialogs import askyesno
 from .ui.options_window import open_options_window
 from .ui.panel import Panel
 from .ui.route_window import RouteWindow
+from .ui.theming import dialog_parent, raise_window, temporary_topmost
 from .updater import remove_retired_files
 
 FLAG_IN_MAIN_SHIP = 0x01000000  # Status.json flag
@@ -338,8 +339,10 @@ class SideKick:
         self.refresh()
 
     def import_route(self):
-        filename = filedialog.askopenfilename(parent=self.panel, initialdir=os.path.expanduser('~'), filetypes=[
-            ('Routes', '*.csv *.txt'), ('CSV files', '*.csv'), ('Text files', '*.txt')])
+        owner = dialog_parent(self.panel)
+        with temporary_topmost(owner):
+            filename = filedialog.askopenfilename(parent=owner, initialdir=os.path.expanduser('~'), filetypes=[
+                ('Routes', '*.csv *.txt'), ('CSV files', '*.csv'), ('Text files', '*.txt')])
         if not filename:
             return
         try:
@@ -452,6 +455,6 @@ class SideKick:
 
     def open_options(self):
         if self._options_window and self._options_window.winfo_exists():
-            self._options_window.lift()
+            raise_window(self._options_window)
         else:
             self._options_window = open_options_window(self.panel, self.ship_facts(), self.refresh)
